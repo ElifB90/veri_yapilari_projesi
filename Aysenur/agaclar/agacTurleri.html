@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ağaç Türleri — Konu Anlatımı, Örnek Yapı &amp; Java Kodu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #eef1f5;
+      color: #111827;
+      padding: 18px 24px;
+    }
+
+    /* Üst Başlık ve Ana Menü Butonu */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .btn-home {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover {
+      background-color: #1f2937;
+    }
+
+    /* 5 Alt Başlık Sekme Çubuğu */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background-color: #ffffff;
+      color: #1e293b;
+      border: 1px solid #cbd5e1;
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #4f46e5;
+      color: #4f46e5;
+    }
+
+    .tab-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    /* Açıklama Şeridi */
+    .info-banner {
+      background-color: #e2e7ee;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: #1e293b;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* Mavi / Lacivert Bilgilendirme Satırı */
+    .status-bar {
+      background-color: #dbeafe;
+      border: 1px solid #93c5fd;
+      border-left: 4px solid #1e3a8a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    /* Ana 2 Sütunlu Alan */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sol Panel: Görselleştirme + Özellik Kartları */
+    .visual-card {
+      background-color: #dde3ea;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .sub-box {
+      background-color: #e7ecf2;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    svg {
+      width: 100%;
+      display: block;
+      background-color: #eef2f6;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    /* Özet Özellik Kutuları */
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .notes-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .note-item {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #1e293b;
+      line-height: 1.45;
+    }
+
+    .note-item strong {
+      display: block;
+      color: #0f172a;
+      margin-bottom: 3px;
+      font-size: 13px;
+    }
+
+    /* Sağ Panel: Java Kod Kutusu */
+    .code-card {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .code-title {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .badge-java {
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .code-lines {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.62;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 8px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+
+    .line-num {
+      color: #64748b;
+      width: 32px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.highlight {
+      background-color: rgba(249, 115, 22, 0.25);
+      border-left: 3px solid #f97316;
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .code-line.highlight .line-num {
+      color: #fb923c;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık -->
+  <div class="top-bar">
+    <h1>Ağaç Türleri — Konu Anlatımı, Örnek Yapı &amp; Java Kodu</h1>
+    <a href="index.html" class="btn-home">← Ana Menü</a>
+  </div>
+
+  <!-- 5 Alt Başlık Sekmesi -->
+  <div class="tabs-bar" id="tabsBar">
+    <button class="tab-btn active" data-type="bst" onclick="selectTreeType('bst')">
+      1. İkili Arama Ağacı (BST)
+    </button>
+    <button class="tab-btn" data-type="binary" onclick="selectTreeType('binary')">
+      2. İkili Ağaç (Binary Tree)
+    </button>
+    <button class="tab-btn" data-type="coding" onclick="selectTreeType('coding')">
+      3. Kodlama Ağacı (Coding Tree)
+    </button>
+    <button class="tab-btn" data-type="dictionary" onclick="selectTreeType('dictionary')">
+      4. Sözlük Ağacı (Dictionary Tree)
+    </button>
+    <button class="tab-btn" data-type="heap" onclick="selectTreeType('heap')">
+      5. Kümeleme Ağacı (Heap Tree)
+    </button>
+  </div>
+
+  <!-- Seçilen Türün Açıklaması -->
+  <div class="info-banner" id="infoBanner"></div>
+
+  <!-- Mavi / Lacivert Bilgilendirme Satırı -->
+  <div class="status-bar" id="statusBar"></div>
+
+  <!-- Ana 2 Sütunlu Alan -->
+  <div class="main-grid">
+
+    <!-- Sol Panel: Örnek Diyagram ve Temel Özellikler -->
+    <div class="visual-card">
+      <div class="sub-box">
+        <div class="sub-title" id="diagramTitle">Örnek Ağaç Görünümü</div>
+        <svg id="treeSvg" viewBox="0 0 660 250"></svg>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title">Öğrenci Özeti &amp; Temel Kurallar</div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </div>
+    </div>
+
+    <!-- Sağ Panel: Java Kodu -->
+    <div class="code-card">
+      <div class="code-header">
+        <span class="code-title" id="codeTitle">Java: IkiliAramaAgaci</span>
+        <span class="badge-java">JAVA</span>
+      </div>
+      <div class="code-lines" id="codeLines"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const TREE_TYPES = {
+      bst: {
+        banner: "<strong>İkili Arama Ağacı (Binary Search Tree):</strong> İkili arama ağacında bir düğüm en fazla iki tane çocuğa sahip olabilir ve alt/çocuk bağlantıları belirli bir sıralama kuralına göre yapılır.",
+        status: "BST vs Binary Tree Farkı: Her BST bir ikili ağaçtır ama her ikili ağaç BST değildir! BST'de sol alt ağaçtaki değerler düğümden küçük, sağdakiler büyüktür.",
+        diagramTitle: "Örnek İkili Arama Ağacı (Sol < Kök < Sağ)",
+        notes: [
+          {
+            title: "Sıralı Bağlantı Kuralı",
+            text: "Sol çocuk/alt ağaç daha küçük, sağ çocuk/alt ağaç daha büyük değerleri barındırır; arama bu kurala göre yönlenir."
+          },
+          {
+            title: "Binary Tree ile Farkı",
+            text: "Binary Tree sadece en fazla 2 çocuk kuralına uyar; BST ise üzerine ek olarak değer sıralama şartı getirir."
+          }
+        ],
+        codeTitle: "Java: IkiliAramaDugumu (BST)",
+        highlightLines: [7, 8],
+        code: [
+          "class BSTDugumu {",
+          "    int veri;",
+          "    BSTDugumu sol, sag;",
+          "",
+          "    // Kural: sol.veri < kok.veri < sag.veri",
+          "    BSTDugumu ara(BSTDugumu kok, int aranan) {",
+          "        if (kok == null || kok.veri == aranan) return kok;",
+          "        if (aranan < kok.veri) return ara(kok.sol, aranan);",
+          "        return ara(kok.sag, aranan);",
+          "    }",
+          "}"
+        ],
+        nodes: [
+          { id: "50", x: 330, y: 40, label: "50", sub: "Kök" },
+          { id: "30", x: 190, y: 120, label: "30", sub: "30 < 50" },
+          { id: "70", x: 470, y: 120, label: "70", sub: "70 > 50" },
+          { id: "20", x: 115, y: 205, label: "20", sub: "20 < 30" },
+          { id: "40", x: 265, y: 205, label: "40", sub: "40 > 30" },
+          { id: "60", x: 395, y: 205, label: "60", sub: "60 < 70" },
+          { id: "80", x: 545, y: 205, label: "80", sub: "80 > 70" }
+        ],
+        edges: [
+          { from: "50", to: "30", tag: "sol" },
+          { from: "50", to: "70", tag: "sag" },
+          { from: "30", to: "20", tag: "sol" },
+          { from: "30", to: "40", tag: "sag" },
+          { from: "70", to: "60", tag: "sol" },
+          { from: "70", to: "80", tag: "sag" }
+        ]
+      },
+
+      binary: {
+        banner: "<strong>İkili Ağaç (Binary Tree):</strong> Sonlu düğümler kümesidir; boş küme (empty tree) olabilir. Boş değilse özel bir kök düğüm vardır, her düğüm en fazla iki düğüme (Left child / Right child) bağlıdır, kök hariç her düğüm bir daldan gelir ve yukarı çıkıldıkça köke ulaşılır.",
+        status: "Derinlik & Türler: N düğümlü ikili ağaçta min derinlik Θ(log N), dengesiz/bağlı liste gibi olursa max derinlik N'dir. Proper (2 çocuk), Full (aynı derinlikte yaprak, 2n-1 düğüm), Complete (soldan sağa dolum) ve Balanced (yükseklik farkı ≤ 1) türleri vardır.",
+        diagramTitle: "Örnek İkili Ağaç (Kök, Sol Alt Ağaç ve Sağ Alt Ağaç)",
+        notes: [
+          {
+            title: "Proper & Full Binary Tree",
+            text: "Proper ağaçta yaprak olmayan düğümlerin 2 çocuğu vardır; Full ağaçta yapraklar aynı derinliktedir ve n yaprakta 2n-1 düğüm bulunur."
+          },
+          {
+            title: "Complete & Balanced Binary Tree",
+            text: "Complete ağaçta düğümler soldan sağa eklenir; Balanced ağaçta her düğümde sol ve sağ yükseklik farkı en fazla 1'dir."
+          }
+        ],
+        codeTitle: "Java: IkiliAgacDugumu (Binary Tree)",
+        highlightLines: [5, 6, 7],
+        code: [
+          "class IkiliAgacDugumu {",
+          "    int veri;",
+          "    IkiliAgacDugumu sol, sag;",
+          "",
+          "    IkiliAgacDugumu dugumOlustur(int veri) {",
+          "        this.veri = veri;",
+          "        this.sol = null; this.sag = null;",
+          "        return this;",
+          "    }",
+          "}"
+        ],
+        nodes: [
+          { id: "A", x: 330, y: 40, label: "A", sub: "Kök", highlight: true },
+          { id: "C", x: 205, y: 120, label: "C", sub: "Sol Alt Ağaç" },
+          { id: "D", x: 455, y: 120, label: "D", sub: "Sağ Alt Ağaç" },
+          { id: "P", x: 155, y: 205, label: "P", sub: "Left child" },
+          { id: "Z", x: 390, y: 205, label: "Z", sub: "Left child" },
+          { id: "I", x: 520, y: 205, label: "I", sub: "Right child" }
+        ],
+        edges: [
+          { from: "A", to: "C", tag: "sol" },
+          { from: "A", to: "D", tag: "sag" },
+          { from: "C", to: "P", tag: "sol" },
+          { from: "D", to: "Z", tag: "sol" },
+          { from: "D", to: "I", tag: "sag" }
+        ]
+      },
+
+      coding: {
+        banner: "<strong>Kodlama Ağacı (Coding Tree):</strong> Bir kümedeki karakterlere kod ataması için kurulan ağaç şeklidir. Kökten başlayıp yapraklara kadar olan yol üzerindeki bağlantı değerleri kodu verir.",
+        status: "Örnek Okuma: Kökten 'A' yaprağına giden yol 0 → A = 0 | 'B' yaprağına giden yol 1 → 0 → B = 10 | 'C' yaprağına giden yol 1 → 1 → C = 11.",
+        diagramTitle: "Örnek Kodlama Ağacı (Kökten Yaprağa Yol = Kod)",
+        notes: [
+          {
+            title: "Yapraklarda Karakterler",
+            text: "Kodlanacak karakterler yalnızca yaprak düğümlerde yer alır; yol boyunca ilerlerken 0 ve 1 değerleri birleşerek kodu oluşturur."
+          },
+          {
+            title: "Verimli Kod Ataması",
+            text: "Kökten yaprağa olan yol kısaldıkça karakterin bit kodu da kısalır; veri sıkıştırma uygulamalarında temel yapıdır."
+          }
+        ],
+        codeTitle: "Java: KodlamaDugumu (Coding Tree)",
+        highlightLines: [9, 10],
+        code: [
+          "class KodlamaDugumu {",
+          "    char karakter;",
+          "    int frekans;",
+          "    KodlamaDugumu sol; // Yol etiketi: '0'",
+          "    KodlamaDugumu sag; // Yol etiketi: '1'",
+          "",
+          "    void kodlariYazdir(KodlamaDugumu dugum, String kod) {",
+          "        if (dugum.sol == null && dugum.sag == null) {",
+          "            System.out.println(dugum.karakter + \": \" + kod);",
+          "            return;",
+          "        }",
+          "        kodlariYazdir(dugum.sol, kod + \"0\");",
+          "        kodlariYazdir(dugum.sag, kod + \"1\");",
+          "    }",
+          "}"
+        ],
+        nodes: [
+          { id: "K", x: 330, y: 40, label: "Kök", sub: "Başlangıç" },
+          { id: "A", x: 185, y: 125, label: "A", sub: "Kod: 0", highlight: true },
+          { id: "N1", x: 475, y: 125, label: "*", sub: "İç Düğüm" },
+          { id: "B", x: 385, y: 210, label: "B", sub: "Kod: 10", highlight: true },
+          { id: "C", x: 565, y: 210, label: "C", sub: "Kod: 11", highlight: true }
+        ],
+        edges: [
+          { from: "K", to: "A", tag: "0" },
+          { from: "K", to: "N1", tag: "1" },
+          { from: "N1", to: "B", tag: "0" },
+          { from: "N1", to: "C", tag: "1" }
+        ]
+      },
+
+      dictionary: {
+        banner: "<strong>Sözlük Ağacı (Dictionary Tree):</strong> Bir sözlükte bulunan sözcüklerin tutulması için kurulan ağaç şeklidir. Amaç arama işleminin en performanslı şekilde yapılması ve belleğin optimum kullanılmasıdır.",
+        status: "Örnek Okuma: 'ALİ' ve 'ALP' kelimeleri ortak 'A → L' yolunu paylaşır; böylece aynı harfler bellekte tekrar tutulmaz.",
+        diagramTitle: "Örnek Sözlük Ağacı ('ALİ', 'ALP', 'AT' Kelimeleri)",
+        notes: [
+          {
+            title: "Ortak Ön Ek Paylaşımı",
+            text: "Aynı harflerle başlayan kelimeler ortak üst dalları kullanır, gereksiz bellek tüketimi önlenir."
+          },
+          {
+            title: "Performanslı Arama",
+            text: "Sözcükler harf adımlarına ayrıldığı için arama ve otomatik tamamlama işlemleri oldukça hızlı gerçekleşir."
+          }
+        ],
+        codeTitle: "Java: SozlukDugumu (Dictionary Tree)",
+        highlightLines: [6, 7],
+        code: [
+          "class SozlukDugumu {",
+          "    char harf;",
+          "    boolean kelimeSonu;",
+          "    SozlukDugumu[] cocuklar = new SozlukDugumu[29];",
+          "",
+          "    // Her seviye kelimenin bir sonraki harfini temsil eder",
+          "    SozlukDugumu harfeGit(char c) {",
+          "        return cocuklar[c - 'A'];",
+          "    }",
+          "}"
+        ],
+        nodes: [
+          { id: "R", x: 330, y: 36, label: "Kök", sub: "Boş" },
+          { id: "A", x: 330, y: 105, label: "A", sub: "1. Harf" },
+          { id: "L", x: 220, y: 175, label: "L", sub: "Ortak Ön Ek" },
+          { id: "T", x: 450, y: 175, label: "T", sub: "AT ✓", highlight: true },
+          { id: "I", x: 145, y: 225, label: "İ", sub: "ALİ ✓", highlight: true },
+          { id: "P", x: 295, y: 225, label: "P", sub: "ALP ✓", highlight: true }
+        ],
+        edges: [
+          { from: "R", to: "A", tag: "" },
+          { from: "A", to: "L", tag: "" },
+          { from: "A", to: "T", tag: "" },
+          { from: "L", to: "I", tag: "" },
+          { from: "L", to: "P", tag: "" }
+        ]
+      },
+
+      heap: {
+        banner: "<strong>Kümeleme Ağacı (Heap Tree):</strong> Bir çeşit sıralama ağacıdır. Çocuk düğümler her zaman aile düğümlerinden daha küçük değerlere sahip olur.",
+        status: "Temel Kural: Çocuk düğümler < Aile (ebeveyn) düğümler. Örneğin kök 90, çocukları 75 ve 80'den büyüktür; 75 de kendi çocukları 40 ve 60'tan büyüktür.",
+        diagramTitle: "Örnek Kümeleme Ağacı (Aile > Çocuk Kuralı)",
+        notes: [
+          {
+            title: "Aile - Çocuk Büyüklük Kuralı",
+            text: "Her aile düğümü çocuklarından daha büyük değere sahiptir; en büyük değer daima en üstte yer alır."
+          },
+          {
+            title: "Sıralama ve Öncelik Mantığı",
+            text: "Sıralama işlemlerinde ve en yüksek öncelikli elemana hızlı erişimde kullanılır."
+          }
+        ],
+        codeTitle: "Java: KumelemeAgaci (Heap Tree)",
+        highlightLines: [6, 7],
+        code: [
+          "class KumelemeAgaci {",
+          "    int[] heap = new int[100];",
+          "    int boyut = 0;",
+          "",
+          "    // Kural: aile (ebeveyn) > cocuk",
+          "    int ebeveynIndis(int i) { return (i - 1) / 2; }",
+          "    int solCocukIndis(int i) { return 2 * i + 1; }",
+          "    int sagCocukIndis(int i) { return 2 * i + 2; }",
+          "}"
+        ],
+        nodes: [
+          { id: "90", x: 330, y: 40, label: "90", sub: "Aile (En Büyük)", highlight: true },
+          { id: "75", x: 190, y: 120, label: "75", sub: "75 < 90" },
+          { id: "80", x: 470, y: 120, label: "80", sub: "80 < 90" },
+          { id: "40", x: 115, y: 205, label: "40", sub: "40 < 75" },
+          { id: "60", x: 265, y: 205, label: "60", sub: "60 < 75" },
+          { id: "50", x: 395, y: 205, label: "50", sub: "50 < 80" },
+          { id: "70", x: 545, y: 205, label: "70", sub: "70 < 80" }
+        ],
+        edges: [
+          { from: "90", to: "75", tag: "" },
+          { from: "90", to: "80", tag: "" },
+          { from: "75", to: "40", tag: "" },
+          { from: "75", to: "60", tag: "" },
+          { from: "80", to: "50", tag: "" },
+          { from: "80", to: "70", tag: "" }
+        ]
+      }
+    };
+
+    function selectTreeType(typeKey) {
+      const data = TREE_TYPES[typeKey];
+      if (!data) return;
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.type === typeKey);
+      });
+
+      document.getElementById("infoBanner").innerHTML = data.banner;
+      document.getElementById("statusBar").textContent = data.status;
+      document.getElementById("diagramTitle").textContent = data.diagramTitle;
+      document.getElementById("codeTitle").textContent = data.codeTitle;
+
+      document.getElementById("notesGrid").innerHTML = data.notes
+        .map(n => `<div class="note-item"><strong>${n.title}</strong>${n.text}</div>`)
+        .join("");
+
+      document.getElementById("codeLines").innerHTML = data.code
+        .map((line, idx) => {
+          const lineNo = idx + 1;
+          const isHl = data.highlightLines.includes(lineNo) ? "highlight" : "";
+          const safe = line.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<div class="code-line ${isHl}"><span class="line-num">${lineNo} |</span><span>${safe || " "}</span></div>`;
+        })
+        .join("");
+
+      renderSampleSvg(data.nodes, data.edges);
+    }
+
+    function renderSampleSvg(nodes, edges) {
+      const svg = document.getElementById("treeSvg");
+      svg.innerHTML = "";
+
+      const nodeMap = new Map(nodes.map(n => [n.id, n]));
+
+      edges.forEach(edge => {
+        const from = nodeMap.get(edge.from);
+        const to = nodeMap.get(edge.to);
+        if (!from || !to) return;
+
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", from.x);
+        line.setAttribute("y1", from.y + 18);
+        line.setAttribute("x2", to.x);
+        line.setAttribute("y2", to.y - 18);
+        line.setAttribute("stroke", "#475569");
+        line.setAttribute("stroke-width", "1.7");
+        svg.appendChild(line);
+
+        if (edge.tag) {
+          const midX = (from.x + to.x) / 2;
+          const midY = (from.y + to.y) / 2;
+
+          const badge = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+          badge.setAttribute("x", midX - 14);
+          badge.setAttribute("y", midY - 9);
+          badge.setAttribute("width", 28);
+          badge.setAttribute("height", 16);
+          badge.setAttribute("rx", "4");
+          badge.setAttribute("fill", "#dbeafe");
+          badge.setAttribute("stroke", "#93c5fd");
+          svg.appendChild(badge);
+
+          const tagTxt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          tagTxt.setAttribute("x", midX);
+          tagTxt.setAttribute("y", midY + 3);
+          tagTxt.setAttribute("text-anchor", "middle");
+          tagTxt.setAttribute("font-size", "10");
+          tagTxt.setAttribute("font-weight", "700");
+          tagTxt.setAttribute("fill", "#1e3a8a");
+          tagTxt.textContent = edge.tag;
+          svg.appendChild(tagTxt);
+        }
+      });
+
+      nodes.forEach(n => {
+        const w = 90;
+        const h = 36;
+        const fill = n.highlight ? "#dcfce7" : "#ffffff";
+        const stroke = n.highlight ? "#16a34a" : "#334155";
+        const titleColor = n.highlight ? "#15803d" : "#0f172a";
+
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", n.x - w / 2);
+        rect.setAttribute("y", n.y - h / 2);
+        rect.setAttribute("width", w);
+        rect.setAttribute("height", h);
+        rect.setAttribute("rx", "5");
+        rect.setAttribute("fill", fill);
+        rect.setAttribute("stroke", stroke);
+        rect.setAttribute("stroke-width", "1.8");
+        svg.appendChild(rect);
+
+        const title = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        title.setAttribute("x", n.x);
+        title.setAttribute("y", n.y - 2);
+        title.setAttribute("text-anchor", "middle");
+        title.setAttribute("font-size", "13");
+        title.setAttribute("font-weight", "700");
+        title.setAttribute("fill", titleColor);
+        title.textContent = n.label;
+        svg.appendChild(title);
+
+        const sub = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        sub.setAttribute("x", n.x);
+        sub.setAttribute("y", n.y + 12);
+        sub.setAttribute("text-anchor", "middle");
+        sub.setAttribute("font-size", "9.5");
+        sub.setAttribute("fill", "#475569");
+        sub.textContent = n.sub;
+        svg.appendChild(sub);
+      });
+    }
+
+    selectTreeType("bst");
+  </script>
+</body>
+</html>
