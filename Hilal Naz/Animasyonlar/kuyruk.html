@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Kuyruk (Queue) — Animasyon &amp; Java Kodu</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc;
+      --bg-kart: #ffffff;
+      --bg-sahne: #f8fafc;
+      --metin-ana: #0f172a;
+      --metin-ikincil: #475569;
+      --kenarlik: #e2e8f0;
+      --kesikli-kenar: #cbd5e1;
+
+      --btn-enqueue: #16a34a;
+      --btn-dequeue: #dc2626;
+      --btn-peek: #2563eb;
+      --btn-sifirla: #475569;
+      --btn-geri: #334155;
+
+      --rozet-bg: #e2e8f0;
+      --vurgu-aktif: #f59e0b;
+      --vurgu-eklendi: #22c55e;
+
+      --kod-bg: #0f172a;
+      --kod-metin: #e2e8f0;
+      --kod-satir-aktif: rgba(245, 158, 11, 0.28);
+      --kod-satir-vurgulu-metin: #fef08a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg-sayfa);
+      color: var(--metin-ana);
+      padding: 24px;
+    }
+
+    .ust-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ust-bar h2 { margin: 0; }
+    .geri-link {
+      text-decoration: none;
+      background: var(--btn-geri);
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 7px 12px;
+      border-radius: 6px;
+    }
+
+    .ozet-kutu {
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--metin-ikincil);
+    }
+    .ozet-kutu strong { color: var(--metin-ana); }
+
+    .kontroller {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid var(--kesikli-kenar);
+      border-radius: 6px;
+      width: 135px;
+      font-size: 13px;
+    }
+    button.btn {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+      font-size: 12.5px;
+    }
+    #enqueueBtn { background: var(--btn-enqueue); }
+    #dequeueBtn { background: var(--btn-dequeue); }
+    #peekBtn { background: var(--btn-peek); }
+    #sifirlaBtn { background: var(--btn-sifirla); }
+
+    .durum-cubugu {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .rozet {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--rozet-bg);
+    }
+
+    .adim-kutusu {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-weight: bold;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+
+    .calisma-alani {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .calisma-alani { grid-template-columns: 1fr; }
+    }
+
+    .sahne-cerceve {
+      padding: 20px;
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .yon-etiketler {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: bold;
+      color: #2563eb;
+    }
+    .kuyruk-hatti {
+      min-height: 150px;
+      padding: 16px;
+      background: var(--bg-sahne);
+      border: 2px dashed var(--kesikli-kenar);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .kuyruk-kutu {
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background: var(--bg-kart);
+      padding: 8px 12px;
+      min-width: 78px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .kuyruk-kutu.on {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .kuyruk-kutu.eklendi {
+      border-color: var(--vurgu-eklendi);
+      background: #f0fdf4;
+    }
+    .kuyruk-kutu.vurgulu {
+      border-color: var(--vurgu-aktif);
+      background: #fffbeb;
+    }
+    .kuyruk-kutu small {
+      display: block;
+      font-size: 10px;
+      color: var(--metin-ikincil);
+    }
+    .ok-kutu {
+      font-weight: bold;
+      color: var(--metin-ikincil);
+      font-size: 13px;
+    }
+    .bos-mesaj {
+      margin: auto;
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: bold;
+    }
+
+    .java-panel {
+      background: var(--kod-bg);
+      color: var(--kod-metin);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid #1e293b;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      position: sticky;
+      top: 18px;
+    }
+    .java-ust {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .java-etiket {
+      background: var(--btn-enqueue);
+      color: #fff;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .kod-satir {
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+    .kod-satir.aktif-satir {
+      background: var(--kod-satir-aktif);
+      border-left: 3px solid var(--vurgu-aktif);
+      color: var(--kod-satir-vurgulu-metin);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="ust-bar">
+    <h2>Kuyruk (Queue) — Animasyon &amp; Java Kodu</h2>
+    <a class="geri-link" href="index.html">← Ana Menü</a>
+  </div>
+
+  <div class="ozet-kutu">
+    <div><strong>Konu:</strong> Kuyruk (Queue), <strong>FIFO</strong> (İlk Giren İlk Çıkar) mantığıyla çalışır; yeni eleman arkadan eklenir (<code>enqueue</code>), ilk eleman önden çıkarılır (<code>dequeue</code>).</div>
+    <div><strong>Gerçek Hayat Örneği:</strong> Yemekhanede sıraya ilk giren öğrencinin tepsisini ilk alıp kasadan ilk geçmesi, yeni gelenin sıranın en arkasına eklenmesi.</div>
+  </div>
+
+  <div class="kontroller">
+    <input id="degerInput" type="text" placeholder="Değer gir (örn. Ali)" />
+    <button id="enqueueBtn" class="btn" type="button">Enqueue (Arkaya Ekle)</button>
+    <button id="dequeueBtn" class="btn" type="button">Dequeue (Önden Çıkar)</button>
+    <button id="peekBtn" class="btn" type="button">Peek (Öndekine Bak)</button>
+    <button id="sifirlaBtn" class="btn" type="button">Sıfırla</button>
+  </div>
+
+  <div class="durum-cubugu">
+    <span id="boyutRozet" class="rozet">Kuyruk Boyutu = 0</span>
+    <span id="onRozet" class="rozet">Ön (Front) = Boş</span>
+    <span id="arkaRozet" class="rozet">Arka (Rear) = Boş</span>
+  </div>
+
+  <div id="adimKutusu" class="adim-kutusu">
+    Bir değer girip Enqueue ile arkaya ekle veya Dequeue ile sıranın önündeki elemanı çıkar.
+  </div>
+
+  <div class="calisma-alani">
+    <div class="sahne-cerceve">
+      <div class="yon-etiketler">
+        <span>← ÇIKIŞ (FRONT / ÖN)</span>
+        <span>GİRİŞ (REAR / ARKA) →</span>
+      </div>
+      <div id="kuyrukSahnesi" class="kuyruk-hatti"></div>
+    </div>
+
+    <aside class="java-panel">
+      <div class="java-ust">
+        <span>Java: KuyrukIslemleri</span>
+        <span class="java-etiket">JAVA</span>
+      </div>
+      <div id="javaKodAlani"></div>
+    </aside>
+  </div>
+
+  <script>
+    const JAVA_KODU = [
+      "class Kuyruk {",
+      "    private Deque<String> kuyruk = new ArrayDeque<>();",
+      "",
+      "    void enqueue(String veri) {     // Arkaya ekler",
+      "        kuyruk.offer(veri);",
+      "    }",
+      "",
+      "    String dequeue() {              // Önden çıkarır",
+      "        return kuyruk.poll();",
+      "    }",
+      "",
+      "    String peek() {                 // Öndekini gösterir",
+      "        return kuyruk.peek();",
+      "    }",
+      "}"
+    ];
+
+    let kuyruk = [];
+    let vurguIdx = -1;
+    let vurguSinifi = "";
+
+    const degerInput = document.getElementById("degerInput");
+    const enqueueBtn = document.getElementById("enqueueBtn");
+    const dequeueBtn = document.getElementById("dequeueBtn");
+    const peekBtn = document.getElementById("peekBtn");
+    const sifirlaBtn = document.getElementById("sifirlaBtn");
+
+    const boyutRozet = document.getElementById("boyutRozet");
+    const onRozet = document.getElementById("onRozet");
+    const arkaRozet = document.getElementById("arkaRozet");
+    const adimKutusu = document.getElementById("adimKutusu");
+    const kuyrukSahnesi = document.getElementById("kuyrukSahnesi");
+    const javaKodAlani = document.getElementById("javaKodAlani");
+
+    function javaCiz(satir = -1) {
+      javaKodAlani.innerHTML = "";
+      JAVA_KODU.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "kod-satir" + (i === satir ? " aktif-satir" : "");
+        div.textContent = `${i + 1} | ${s}`;
+        javaKodAlani.appendChild(div);
+      });
+    }
+
+    function kuyruguCiz() {
+      boyutRozet.textContent = `Kuyruk Boyutu = ${kuyruk.length}`;
+      onRozet.textContent = `Ön (Front) = ${kuyruk.length ? kuyruk[0] : "Boş"}`;
+      arkaRozet.textContent = `Arka (Rear) = ${kuyruk.length ? kuyruk[kuyruk.length - 1] : "Boş"}`;
+      kuyrukSahnesi.innerHTML = "";
+
+      if (!kuyruk.length) {
+        kuyrukSahnesi.innerHTML = `<div class="bos-mesaj">Kuyruk Boş (FIFO)</div>`;
+        return;
+      }
+
+      kuyruk.forEach((val, idx) => {
+        const kutu = document.createElement("div");
+        let sinif = "kuyruk-kutu";
+        if (idx === 0) sinif += " on";
+        if (idx === vurguIdx && vurguSinifi) sinif += ` ${vurguSinifi}`;
+        kutu.className = sinif;
+        const etiket = idx === 0 && kuyruk.length === 1 ? "FRONT / REAR" : idx === 0 ? "FRONT (ÖN)" : idx === kuyruk.length - 1 ? "REAR (ARKA)" : `[${idx}]`;
+        kutu.innerHTML = `<small>${etiket}</small><span>${val}</span>`;
+        kuyrukSahnesi.appendChild(kutu);
+
+        if (idx < kuyruk.length - 1) {
+          const ok = document.createElement("span");
+          ok.className = "ok-kutu";
+          ok.textContent = "→";
+          kuyrukSahnesi.appendChild(ok);
+        }
+      });
+    }
+
+    enqueueBtn.addEventListener("click", () => {
+      const val = degerInput.value.trim();
+      if (!val) {
+        adimKutusu.textContent = "Lütfen kuyruğa eklenecek bir değer gir.";
+        return;
+      }
+      kuyruk.push(val);
+      vurguIdx = kuyruk.length - 1;
+      vurguSinifi = "eklendi";
+      javaCiz(4);
+      adimKutusu.textContent = `"${val}" kuyruğun arkasına (REAR) eklendi.`;
+      degerInput.value = "";
+      degerInput.focus();
+      kuyruguCiz();
+    });
+
+    dequeueBtn.addEventListener("click", () => {
+      if (!kuyruk.length) {
+        vurguIdx = -1;
+        vurguSinifi = "";
+        javaCiz(8);
+        adimKutusu.textContent = "Kuyruk boş olduğu için dequeue() yapılamadı.";
+        kuyruguCiz();
+        return;
+      }
+      const cikan = kuyruk.shift();
+      vurguIdx = kuyruk.length ? 0 : -1;
+      vurguSinifi = "vurgulu";
+      javaCiz(8);
+      adimKutusu.textContent = `FIFO kuralına göre sıranın önündeki "${cikan}" çıktı; yeni ön: ${kuyruk.length ? kuyruk[0] : "Boş"}.`;
+      kuyruguCiz();
+    });
+
+    peekBtn.addEventListener("click", () => {
+      if (!kuyruk.length) {
+        vurguIdx = -1;
+        vurguSinifi = "";
+        javaCiz(12);
+        adimKutusu.textContent = "Kuyruk boş; önde eleman yok.";
+        kuyruguCiz();
+        return;
+      }
+      vurguIdx = 0;
+      vurguSinifi = "vurgulu";
+      javaCiz(12);
+      adimKutusu.textContent = `Kuyruğun en önündeki eleman "${kuyruk[0]}" (çıkarılmadan incelendi).`;
+      kuyruguCiz();
+    });
+
+    sifirlaBtn.addEventListener("click", () => {
+      kuyruk = [];
+      vurguIdx = -1;
+      vurguSinifi = "";
+      javaCiz(-1);
+      adimKutusu.textContent = "Kuyruk sıfırlandı.";
+      kuyruguCiz();
+    });
+
+    javaCiz(1);
+    kuyruguCiz();
+  </script>
+</body>
+</html>

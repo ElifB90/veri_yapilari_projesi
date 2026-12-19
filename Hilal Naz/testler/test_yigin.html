@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Yığın İşlemleri &amp; İfade Dönüşümleri — Test Seçimi (Test 1 - Test 5)</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc; --bg-kart: #ffffff; --metin-ana: #0f172a; --metin-ikincil: #475569;
+      --kenarlik: #e2e8f0; --btn-ana: #2563eb; --btn-ikincil: #475569; --btn-geri: #334155;
+      --dogru-bg: #dcfce7; --dogru-kenar: #16a34a; --dogru-metin: #14532d;
+      --yanlis-bg: #fee2e2; --yanlis-kenar: #dc2626; --yanlis-metin: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--bg-sayfa); color: var(--metin-ana); padding: 24px; }
+    .kapsayici { max-width: 840px; margin: 0 auto; }
+    .ust-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .ust-bar h2 { margin: 0; }
+    .geri-link { text-decoration: none; background: var(--btn-geri); color: #fff; font-size: 13px; font-weight: bold; padding: 7px 12px; border-radius: 6px; border: none; cursor: pointer; }
+
+    /* Test Başlık Kartları Ekranı */
+    .test-liste-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .test-kart {
+      background: var(--bg-kart); border: 2px solid var(--kenarlik); border-radius: 10px;
+      padding: 18px; text-align: left; cursor: pointer; transition: border-color 0.15s, transform 0.15s;
+    }
+    .test-kart:hover { border-color: var(--btn-ana); transform: translateY(-2px); }
+    .test-kart-baslik { font-size: 18px; font-weight: bold; margin-bottom: 6px; color: var(--metin-ana); }
+    .test-kart-alt { font-size: 13px; color: var(--metin-ikincil); font-weight: bold; }
+
+    /* Soru Ekranı */
+    #testEkrani { display: none; }
+    .durum-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: bold; }
+    .soru-karti { background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 10px; padding: 20px; }
+    .soru-etiket { display: inline-block; font-size: 11.5px; font-weight: bold; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .soru-metni { font-size: 17px; font-weight: bold; line-height: 1.5; margin-bottom: 14px; }
+    .kod-kutusu { background: #0f172a; color: #e2e8f0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.5; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; white-space: pre-wrap; display: none; }
+    .siklar { display: flex; flex-direction: column; gap: 10px; }
+    .sik-btn { text-align: left; padding: 12px 14px; border: 2px solid var(--kenarlik); border-radius: 8px; background: var(--bg-kart); color: var(--metin-ana); font-size: 14px; font-weight: bold; cursor: pointer; }
+    .sik-btn.dogru { background: var(--dogru-bg); border-color: var(--dogru-kenar); color: var(--dogru-metin); }
+    .sik-btn.yanlis { background: var(--yanlis-bg); border-color: var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .aciklama-kutu { margin-top: 14px; padding: 11px 14px; border-radius: 8px; font-size: 13.5px; font-weight: bold; display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .aciklama-kutu.dogru-aciklama { display: block; background: var(--dogru-bg); border: 1px solid var(--dogru-kenar); color: var(--dogru-metin); }
+    .aciklama-kutu.yanlis-aciklama { display: block; background: var(--yanlis-bg); border: 1px solid var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .alt-kontroller { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .yon-butonlari { display: flex; gap: 8px; flex-wrap: wrap; }
+    button.aksiyon-btn { padding: 9px 15px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; cursor: pointer; }
+    button.aksiyon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    #oncekiBtn { background: var(--btn-geri); }
+    #sonrakiBtn { background: var(--btn-ana); }
+    #sifirlaBtn { background: var(--btn-ikincil); }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <div class="ust-bar">
+      <h2 id="anaBaslik">Yığın İşlemleri &amp; İfade Dönüşümleri — Testler</h2>
+      <div>
+        <button id="testListesineDonBtn" class="geri-link" type="button" style="display: none; margin-right: 6px;">← Tüm Testler</button>
+        <a class="geri-link" href="../index.html">← Ana Menü</a>
+      </div>
+    </div>
+
+    <!-- 1. Adım: Sadece Test Başlıkları -->
+    <div id="secimEkrani" class="test-liste-grid">
+      <button type="button" class="test-kart" data-test="0">
+        <div class="test-kart-baslik">Test 1</div>
+        <div class="test-kart-alt">10 Soru · Yığın &amp; Dönüşümler</div>
+      </button>
+      <button type="button" class="test-kart" data-test="1">
+        <div class="test-kart-baslik">Test 2</div>
+        <div class="test-kart-alt">10 Soru · Yığın &amp; Dönüşümler</div>
+      </button>
+      <button type="button" class="test-kart" data-test="2">
+        <div class="test-kart-baslik">Test 3</div>
+        <div class="test-kart-alt">10 Soru · Yığın &amp; Dönüşümler</div>
+      </button>
+      <button type="button" class="test-kart" data-test="3">
+        <div class="test-kart-baslik">Test 4</div>
+        <div class="test-kart-alt">10 Soru · Yığın &amp; Dönüşümler</div>
+      </button>
+      <button type="button" class="test-kart" data-test="4">
+        <div class="test-kart-baslik">Test 5</div>
+        <div class="test-kart-alt">10 Soru · Yığın &amp; Dönüşümler</div>
+      </button>
+    </div>
+
+    <!-- 2. Adım: Seçilen Testin Soru Ekranı -->
+    <div id="testEkrani">
+      <div class="durum-bar">
+        <span id="testBaslikMetni">Test 1</span>
+        <span id="ilerlemeMetni">Soru 1 / 10</span>
+        <span id="puanMetni">Doğru: 0</span>
+      </div>
+
+      <div class="soru-karti">
+        <div id="soruEtiketi" class="soru-etiket">Yığın &amp; Dönüşüm</div>
+        <div id="soruMetni" class="soru-metni"></div>
+        <div id="kodKutusu" class="kod-kutusu"></div>
+        <div id="siklarAlani" class="siklar"></div>
+        <div id="aciklamaKutusu" class="aciklama-kutu"></div>
+        <div class="alt-kontroller">
+          <button id="sifirlaBtn" class="aksiyon-btn" type="button">Testi Yeniden Başlat</button>
+          <div class="yon-butonlari">
+            <button id="oncekiBtn" class="aksiyon-btn" type="button">← Önceki Soru</button>
+            <button id="sonrakiBtn" class="aksiyon-btn" type="button">Sonraki Soru →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SABIT_TESTLER = [
+      // --- TEST 1 (10 Soru) ---
+      [
+        {
+          etiket: "Yığın · LIFO Mantığı",
+          soru: "Yığın (Stack) veri yapısında elemanlar hangi sırayla çıkarılır?",
+          kod: "",
+          siklar: ["FIFO (İlk Giren İlk Çıkar)", "LIFO (Son Giren İlk Çıkar)", "Küçükten Büyüğe", "Kuyruk Sonundan"],
+          dogruIndex: 1,
+          aciklama: "Yığında en son eklenen (en üstteki) eleman ilk çıkar (LIFO)."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "(A + B) * C infix ifadesinin prefix (ön ekli) karşılığı nedir?",
+          kod: "",
+          siklar: ["* + A B C", "A B + C *", "* C + A B", "+ * A B C"],
+          dogruIndex: 0,
+          aciklama: "Önce A+B için +AB, sonra bununla C çarpılınca *+ABC elde edilir."
+        },
+        {
+          etiket: "Yığın · Push & Pop",
+          soru: "Boş yığına sırasıyla push(12), push(25), pop(), push(38) yapılırsa en üstteki (top) eleman nedir?",
+          kod: "push(12)\npush(25)\npop()\npush(38)",
+          siklar: ["12", "25", "38", "Yığın boş"],
+          dogruIndex: 2,
+          aciklama: "25 çıkarıldıktan sonra yığında 12 kalır ve en üste 38 eklendiği için top = 38 olur."
+        },
+        {
+          etiket: "İfade Dönüşümü · Operatör Önceliği",
+          soru: "Standart aritmetik önceliğinde *, / ve + operatörlerinin öncelik sırası nasıldır?",
+          kod: "",
+          siklar: ["+ en yüksek önceliklidir", "* ve / operatörleri, + operatöründen daha yüksek önceliklidir", "Hepsi eşit önceliklidir", "/ en düşük önceliklidir"],
+          dogruIndex: 1,
+          aciklama: "Çarpma ve bölme (*, /), toplama ve çıkarmaya (+, -) göre daha yüksek önceliğe sahiptir."
+        },
+        {
+          etiket: "Yığın · Peek / Top",
+          soru: "peek() (veya top()) işlemi yığında ne yapar?",
+          kod: "",
+          siklar: ["En üstteki elemanı siler ve döndürür", "En alt elemanı siler", "En üstteki elemanı silmeden değerini döndürür", "Yığını tamamen boşaltır"],
+          dogruIndex: 2,
+          aciklama: "peek/top yalnızca yığının tepesindeki elemanı okur; pop gibi yığından çıkarmaz."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Postfix",
+          soru: "A + B * C infix ifadesinin postfix (son ekli) karşılığı nedir?",
+          kod: "",
+          siklar: ["A B + C *", "A B C * +", "+ A * B C", "A B C + *"],
+          dogruIndex: 1,
+          aciklama: "* öncelikli olduğu için önce B*C → BC*, ardından A ile toplanıp ABC*+ olur."
+        },
+        {
+          etiket: "Yığın · Pop Sırası",
+          soru: "Sırasıyla push(4), push(8), push(15) yapıldıktan sonra iki kez pop() çağrılırsa çıkan değerler nedir?",
+          kod: "",
+          siklar: ["4 ve 8", "15 ve 8", "8 ve 15", "4 ve 15"],
+          dogruIndex: 1,
+          aciklama: "LIFO gereği son giren 15 ilk çıkar, ardından 8 çıkar."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Değerlendirme",
+          soru: "- * 6 3 4 prefix ifadesinin değeri kaçtır?",
+          kod: "",
+          siklar: ["10", "14", "-6", "22"],
+          dogruIndex: 1,
+          aciklama: "Önce * 6 3 = 18 hesaplanır, sonra 18 - 4 = 14 bulunur."
+        },
+        {
+          etiket: "Yığın · Parantez Kontrolü",
+          soru: "İfadelerde açılan parantezleri kapatırken yığın kullanmanın temel sebebi nedir?",
+          kod: "",
+          siklar: ["Parantezleri alfabetik sıralamak", "En son açılan parantezin en önce kapanması gereken iç içe yapıyı LIFO ile eşleştirmek", "Sayıları çarpmak", "Belleği sıfırlamak"],
+          dogruIndex: 1,
+          aciklama: "İç içe parantezlerde en son açılan parantez ilk kapanacağı için yığın yapısı tam uyar."
+        },
+        {
+          etiket: "İfade Dönüşümü · Parantezli Prefix",
+          soru: "A * (B + C) ifadesinin prefix gösterimi nedir?",
+          kod: "",
+          siklar: ["* A + B C", "+ * A B C", "A * B + C", "* + A B C"],
+          dogruIndex: 0,
+          aciklama: "Parantez içi B+C → +BC olur; bununla A çarpılınca *A+BC elde edilir."
+        }
+      ],
+
+      // --- TEST 2 (10 Soru) ---
+      [
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "A - B / C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["- A / B C", "/ - A B C", "- / A B C", "A B C / -"],
+          dogruIndex: 0,
+          aciklama: "/ öncelikli olduğu için B/C → /BC olur, ardından A'dan çıkarılıp -A/BC yazılır."
+        },
+        {
+          etiket: "Yığın · Underflow / Boş Yığın",
+          soru: "Tamamen boş bir yığında pop() çağrılırsa hangi durum ortaya çıkar?",
+          kod: "",
+          siklar: ["Overflow", "Underflow (boş yığından çıkarma hatası/durumu)", "Normal çıkarma", "Yığın dolması"],
+          dogruIndex: 1,
+          aciklama: "Eleman olmayan boş yığından çıkarma yapılmaya çalışılması underflow durumudur."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix → Infix",
+          soru: "+ A * B C prefix ifadesinin parantezli infix karşılığı nedir?",
+          kod: "",
+          siklar: ["(A + B) * C", "A + (B * C)", "(A - B) * C", "A * B + C"],
+          dogruIndex: 1,
+          aciklama: "* B C ifadesi B*C'dir ve en dıştaki + ile A arasına gelerek A + (B * C) olur."
+        },
+        {
+          etiket: "Yığın · Dizi Boyutu",
+          soru: "Sabit 5 kapasiteli bir yığına 5 eleman eklendikten sonra 6. kez push() yapılırsa ne oluşur?",
+          kod: "",
+          siklar: ["Underflow", "Yığın küçülür", "Overflow (taşma)", "Son eleman silinir"],
+          dogruIndex: 2,
+          aciklama: "Kapasitesi dolmuş sabit boyutlu yığına yeni eleman eklemeye çalışmak overflow hatası verir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Üs Alma Önceliği",
+          soru: "A ^ B * C ifadesinde (^) hangi operatöre göre daha yüksek önceliğe sahiptir?",
+          kod: "",
+          siklar: ["Hiçbirine", "Yalnızca + operatörüne", "Yalnızca - operatörüne", "* ve / operatörlerinden daha yüksek önceliğe sahiptir"],
+          dogruIndex: 3,
+          aciklama: "Üs alma (^), çarpma/bölme ve toplama/çıkarma operatörlerinin tamamından önce değerlendirilir."
+        },
+        {
+          etiket: "Yığın · İşlem Adımı",
+          soru: "Boş yığına push(10), push(20), push(30), pop() yapıldığında kalan elemanlar alttan üste nasıldır?",
+          kod: "",
+          siklar: ["10, 30", "10, 20", "20, 30", "30, 20"],
+          dogruIndex: 1,
+          aciklama: "En üstteki 30 pop() ile çıkarılır; yığında alttan üste 10 ve 20 kalır."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Değerlendirme",
+          soru: "+ * 4 5 10 prefix ifadesinin sonucu kaçtır?",
+          kod: "",
+          siklar: ["25", "30", "60", "19"],
+          dogruIndex: 1,
+          aciklama: "Önce * 4 5 = 20 hesaplanır, sonra + 20 10 = 30 bulunur."
+        },
+        {
+          etiket: "Yığın · Geri Al (Undo) Mantığı",
+          soru: "Metin editöründeki 'Geri Al (Undo)' işleminin yığınla modellenmesinin nedeni nedir?",
+          kod: "",
+          siklar: ["İlk yapılan işlemi geri almak için", "En son yapılan eylemin ilk geri alınması (LIFO) gerektiği için", "Harfleri saymak için", "Dosyayı sıkıştırmak için"],
+          dogruIndex: 1,
+          aciklama: "Kullanıcının en son yaptığı değişiklik en önce geri alınır, bu da LIFO davranışıdır."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "(A + B) / (C - D) ifadesinin prefix gösterimi nedir?",
+          kod: "",
+          siklar: ["/ + A B - C D", "+ A B / - C D", "/ - C D + A B", "+ / A B - C D"],
+          dogruIndex: 0,
+          aciklama: "A+B → +AB ve C-D → -CD olur; ikisi / ile birleşince /+AB-CD elde edilir."
+        },
+        {
+          etiket: "Yığın · Boyut Takibi",
+          soru: "Boş yığına 4 eleman push edilip 1 eleman pop edilirse güncel eleman sayısı kaç olur?",
+          kod: "",
+          siklar: ["4", "5", "3", "1"],
+          dogruIndex: 2,
+          aciklama: "4 ekleme ve 1 çıkarma sonrasında yığında 4 - 1 = 3 eleman bulunur."
+        }
+      ],
+
+      // --- TEST 3 (10 Soru) ---
+      [
+        {
+          etiket: "İfade Dönüşümü · Prefix Karşılığı",
+          soru: "A + B - C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["- + A B C", "+ - A B C", "A B + C -", "+ A - B C"],
+          dogruIndex: 0,
+          aciklama: "Soldan sağa önce A+B → +AB, sonra bundan C çıkarılınca -+ABC olur."
+        },
+        {
+          etiket: "Yığın · Top İndisi",
+          soru: "0 tabanlı dizide boş bir yığında top başlangıçta -1 ise push() yapılınca top nasıl güncellenir?",
+          kod: "",
+          siklar: ["top değeri 1 azaltılır", "top değeri 1 artırılır ve dizi[top] atanır", "top her zaman 0 kalır", "dizi[0] silinir"],
+          dogruIndex: 1,
+          aciklama: "top başlangıçta -1 iken ilk eklemede top++ ile 0 olur ve eleman dizi[0]'a yerleştirilir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Postfix",
+          soru: "(A - B) * (C + D) ifadesinin postfix karşılığı nedir?",
+          kod: "",
+          siklar: ["A B - C D + *", "A B C D - + *", "* - A B + C D", "A B - * C D +"],
+          dogruIndex: 0,
+          aciklama: "A-B → AB- ve C+D → CD+ olur; ikisi * ile çarpılınca AB-CD+* oluşur."
+        },
+        {
+          etiket: "Yığın · Denge Kontrolü",
+          soru: "((A + B) * C parantez ifadesi için yığın kontrolünün sonucu nedir?",
+          kod: "",
+          siklar: ["Dengelidir", "Dengesizdir (kapatılmamış açılış parantezi kalır)", "Sayısal hata verir", "Boş yığın hatası verir"],
+          dogruIndex: 0,
+          aciklama: "İki açılış parantezine karşılık yalnızca bir kapanış olduğu için sonda yığında fazla parantez kalır ve dengesizdir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Değerlendirme",
+          soru: "* + 2 3 5 prefix ifadesinin değeri kaçtır?",
+          kod: "",
+          siklar: ["17", "25", "13", "10"],
+          dogruIndex: 1,
+          aciklama: "Önce + 2 3 = 5 hesaplanır, sonra * 5 5 = 25 elde edilir."
+        },
+        {
+          etiket: "Yığın · Pop & Top",
+          soru: "Yığında alttan üste [5, 10, 20] varken pop() çağrılırsa ne döner ve yeni top ne olur?",
+          kod: "",
+          siklar: ["20 döner, yeni top 10 olur", "5 döner, yeni top 10 olur", "10 döner, yeni top 20 olur", "20 döner, yığın boşalır"],
+          dogruIndex: 0,
+          aciklama: "En üstteki 20 çıkarılır ve yeni tepe eleman 10 olur."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "A * B + C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["+ * A B C", "* + A B C", "A B * C +", "+ A * B C"],
+          dogruIndex: 0,
+          aciklama: "Önce A*B → *AB, ardından + ile birleşince +*ABC yazılır."
+        },
+        {
+          etiket: "Yığın · Temel İşlemler",
+          soru: "Aşağıdakilerden hangisi yığın veri yapısının temel işlemlerinden biri değildir?",
+          kod: "",
+          siklar: ["push", "pop", "isEmpty", "dequeue"],
+          dogruIndex: 3,
+          aciklama: "dequeue kuyruk (queue) yapısına ait bir işlemdir; yığında push, pop ve peek/isEmpty kullanılır."
+        },
+        {
+          etiket: "İfade Dönüşümü · Postfix vs Prefix",
+          soru: "Postfix ve prefix ifadelerin infix gösterime göre önemli bir avantajı nedir?",
+          kod: "",
+          siklar: ["Çarpma yapmaması", "Parantez ve operatör önceliği belirsizliği olmadan tek anlamlı okunabilmesi", "Daha az harf içermesi", "Yalnızca tam sayılarla çalışması"],
+          dogruIndex: 1,
+          aciklama: "Operatör yerleri net olduğu için paranteze ihtiyaç duymadan sıra belirlenebilir."
+        },
+        {
+          etiket: "Yığın · Çıkan Dizilim",
+          soru: "Sırasıyla push(1), push(2), push(3) yapılıp tüm elemanlar pop edilirse ekrana hangi sırayla yazılır?",
+          kod: "",
+          siklar: ["1, 2, 3", "3, 2, 1", "2, 3, 1", "1, 3, 2"],
+          dogruIndex: 1,
+          aciklama: "LIFO kuralı nedeniyle son giren 3 ilk çıkar, sonra 2 ve en son 1 çıkar."
+        }
+      ],
+
+      // --- TEST 4 (10 Soru) ---
+      [
+        {
+          etiket: "İfade Dönüşümü · Prefix → Infix",
+          soru: "* + A B C prefix ifadesinin parantezli infix karşılığı nedir?",
+          kod: "",
+          siklar: ["(A + B) * C", "A + B * C", "(A * B) + C", "A - B + C"],
+          dogruIndex: 0,
+          aciklama: "+ A B ifadesi (A + B) olur ve * ile C çarpılarak (A + B) * C elde edilir."
+        },
+        {
+          etiket: "Yığın · isEmpty Kontrolü",
+          soru: "Yığında hiç eleman yoksa isEmpty() fonksiyonu ne döndürür?",
+          kod: "",
+          siklar: ["false", "true", "-1", "0"],
+          dogruIndex: 1,
+          aciklama: "Yığın boş olduğunda isEmpty() true değerini verir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "A / B + C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["+ / A B C", "/ + A B C", "A B / C +", "+ A / B C"],
+          dogruIndex: 0,
+          aciklama: "A/B → /AB olur; ardından + C ile birleşince +/ABC yazılır."
+        },
+        {
+          etiket: "Yığın · İşlem Dizisi",
+          soru: "Boş yığına push(7), push(14), pop(), push(21), push(28), pop() yapılırsa en üstteki eleman nedir?",
+          kod: "",
+          siklar: ["7", "14", "21", "28"],
+          dogruIndex: 2,
+          aciklama: "28 çıkarıldığında yığında alttan üste 7 ve 21 kalır; en üstteki (top) eleman 21 olur."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Değerlendirme",
+          soru: "- / 20 4 2 prefix ifadesinin sonucu kaçtır?",
+          kod: "",
+          siklar: ["8", "3", "18", "10"],
+          dogruIndex: 1,
+          aciklama: "Önce / 20 4 = 5 bulunur, sonra - 5 2 = 3 hesaplanır."
+        },
+        {
+          etiket: "Yığın · Çağrı Yığını",
+          soru: "Fonksiyon çağrılarında dönüş adreslerinin ve yerel durumların tutulmasında hangi yapı kullanılır?",
+          kod: "",
+          siklar: ["Kuyruk", "Yığın (Call Stack)", "Hash Tablosu", "Tek Yönlü Liste"],
+          dogruIndex: 1,
+          aciklama: "En son çağrılan fonksiyon işini bitirip ilk döneceği için çağrı yığını (LIFO) kullanılır."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Postfix",
+          soru: "A * B + C * D ifadesinin postfix karşılığı nedir?",
+          kod: "",
+          siklar: ["A B * C D * +", "A B + C D + *", "* A B * C D +", "A B C * + D *"],
+          dogruIndex: 0,
+          aciklama: "A*B → AB* ve C*D → CD* olur; ikisi + ile toplanınca AB*CD*+ elde edilir."
+        },
+        {
+          etiket: "Yığın · Dengesiz Kapanış",
+          soru: "Açık parantez yığını boşken ')' kapanış paranteziyle karşılaşılırsa ne anlaşılır?",
+          kod: "",
+          siklar: ["İfade doğrudur", "Eşleşmeyen fazla kapanış parantezi var; ifade dengesizdir", "Yığın doludur", "İşlem bitmiştir"],
+          dogruIndex: 1,
+          aciklama: "Kapatacak açık parantez kalmadığı için parantez dizilimi geçersiz/dengesizdir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Karşılığı",
+          soru: "(A - B) + C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["+ - A B C", "- + A B C", "A B - C +", "- A + B C"],
+          dogruIndex: 0,
+          aciklama: "A-B → -AB olur; bununla C toplanınca +-ABC yazılır."
+        },
+        {
+          etiket: "Yığın · Tek Eleman",
+          soru: "Boş yığına push(99) yapıldıktan sonra peek() çağrılırsa ne döner ve yığında kaç eleman kalır?",
+          kod: "",
+          siklar: ["99 döner, 0 eleman kalır", "99 döner, 1 eleman kalır", "0 döner, 1 eleman kalır", "Hata verir"],
+          dogruIndex: 1,
+          aciklama: "peek elemanı silmediği için 99 döner ve yığında 1 eleman kalmaya devam eder."
+        }
+      ],
+
+      // --- TEST 5 (10 Soru) ---
+      [
+        {
+          etiket: "İfade Dönüşümü · Prefix → Infix",
+          soru: "/ - A B C prefix ifadesinin parantezli infix karşılığı nedir?",
+          kod: "",
+          siklar: ["(A - B) / C", "A - (B / C)", "(A + B) / C", "A / B - C"],
+          dogruIndex: 0,
+          aciklama: "- A B ifadesi (A - B) olur ve / ile C'ye bölünerek (A - B) / C elde edilir."
+        },
+        {
+          etiket: "Yığın · Pop & Push",
+          soru: "Boş yığına push(3), push(6), push(9), pop(), pop() yapılırsa en üstteki eleman nedir?",
+          kod: "",
+          siklar: ["9", "3", "6", "Boş"],
+          dogruIndex: 1,
+          aciklama: "Önce 9 sonra 6 çıkarılır; geriye yalnızca 3 kalır."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Prefix",
+          soru: "A - (B + C) ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["- A + B C", "+ - A B C", "A B C + -", "- + A B C"],
+          dogruIndex: 0,
+          aciklama: "Önce parantez içi B+C → +BC olur, sonra A'dan çıkarılınca -A+BC elde edilir."
+        },
+        {
+          etiket: "Yığın · Karmaşık İşlem",
+          soru: "push(2), push(5), pop(), push(8), pop(), pop() işlemlerinden sonra yığın boş mudur?",
+          kod: "",
+          siklar: ["Hayır, 1 eleman kalır", "Evet, yığın tamamen boştur", "Hayır, 2 eleman kalır", "Overflow oluşur"],
+          dogruIndex: 1,
+          aciklama: "Toplam 3 push ve 3 pop yapıldığı için yığında hiç eleman kalmaz."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Değerlendirme",
+          soru: "+ * 3 4 * 2 5 prefix ifadesinin değeri kaçtır?",
+          kod: "",
+          siklar: ["22", "17", "19", "24"],
+          dogruIndex: 0,
+          aciklama: "* 3 4 = 12 ve * 2 5 = 10 bulunur; toplamları 12 + 10 = 22 eder."
+        },
+        {
+          etiket: "Yığın · Ters Çevirme",
+          soru: "Bir dizideki elemanları yığına push edip sonra pop ederek yeni bir diziye aktarmak diziyi nasıl değiştirir?",
+          kod: "",
+          siklar: ["Sıralar", "Ters çevirir", "Sadece ilk elemanı alır", "Değiştirmez"],
+          dogruIndex: 1,
+          aciklama: "LIFO sırası nedeniyle sondaki eleman ilk çıkar ve dizi ters çevrilmiş olur."
+        },
+        {
+          etiket: "İfade Dönüşümü · Infix → Postfix",
+          soru: "A + B - C infix ifadesinin postfix karşılığı nedir?",
+          kod: "",
+          siklar: ["A B + C -", "A B C + -", "+ A B - C", "A B - C +"],
+          dogruIndex: 0,
+          aciklama: "Aynı öncelikli + ve - soldan sağa işlenir; önce A+B → AB+, sonra - C ile AB+C- olur."
+        },
+        {
+          etiket: "Yığın · Parantez Eşleşmesi",
+          soru: "({[]}) parantez dizilimi geçerli (dengeli) midir?",
+          kod: "",
+          siklar: ["Hayır, dengesizdir", "Evet, geçerli ve dengelidir", "Yalnızca {} dengelidir", "Yalnızca () dengelidir"],
+          dogruIndex: 1,
+          aciklama: "Her açılan parantez türü kendi kapanışıyla doğru LIFO sırasıyla eşleşmektedir."
+        },
+        {
+          etiket: "İfade Dönüşümü · Prefix Karşılığı",
+          soru: "A * B * C ifadesinin prefix karşılığı nedir?",
+          kod: "",
+          siklar: ["* * A B C", "A B * C *", "* A * B C", "+ * A B C"],
+          dogruIndex: 0,
+          aciklama: "Soldan sağa önce A*B → *AB, sonra * C ile **ABC elde edilir."
+        },
+        {
+          etiket: "Yığın · Zaman Karmaşıklığı",
+          soru: "Bağlı liste veya dizi tabanlı standart bir yığında push ve pop işlemlerinin zaman karmaşıklığı nedir?",
+          kod: "",
+          siklar: ["O(n)", "O(1)", "O(log n)", "O(n²)"],
+          dogruIndex: 1,
+          aciklama: "İşlemler doğrudan tepe (top) noktasında yapıldığı için sabit zamanda O(1) sürer."
+        }
+      ]
+    ];
+
+    let aktifTestIdx = 0;
+    let soruIdx = 0;
+    let verilenCevaplar = SABIT_TESTLER.map((t) => Array(t.length).fill(null));
+
+    const anaBaslik = document.getElementById("anaBaslik");
+    const secimEkrani = document.getElementById("secimEkrani");
+    const testEkrani = document.getElementById("testEkrani");
+    const testListesineDonBtn = document.getElementById("testListesineDonBtn");
+
+    const testBaslikMetni = document.getElementById("testBaslikMetni");
+    const ilerlemeMetni = document.getElementById("ilerlemeMetni");
+    const puanMetni = document.getElementById("puanMetni");
+    const soruEtiketi = document.getElementById("soruEtiketi");
+    const soruMetni = document.getElementById("soruMetni");
+    const kodKutusu = document.getElementById("kodKutusu");
+    const siklarAlani = document.getElementById("siklarAlani");
+    const aciklamaKutusu = document.getElementById("aciklamaKutusu");
+    const oncekiBtn = document.getElementById("oncekiBtn");
+    const sonrakiBtn = document.getElementById("sonrakiBtn");
+    const sifirlaBtn = document.getElementById("sifirlaBtn");
+
+    function dogruSayisiniHesapla() {
+      const test = SABIT_TESTLER[aktifTestIdx];
+      const cevaplar = verilenCevaplar[aktifTestIdx];
+      return test.reduce((toplam, s, i) => toplam + (cevaplar[i] === s.dogruIndex ? 1 : 0), 0);
+    }
+
+    function listeyeDon() {
+      testEkrani.style.display = "none";
+      secimEkrani.style.display = "grid";
+      testListesineDonBtn.style.display = "none";
+      anaBaslik.textContent = "Yığın İşlemleri & İfade Dönüşümleri — Testler";
+    }
+
+    function testAc(testIndex, sifirla = false) {
+      aktifTestIdx = testIndex;
+      soruIdx = 0;
+      if (sifirla) {
+        verilenCevaplar[aktifTestIdx] = Array(SABIT_TESTLER[aktifTestIdx].length).fill(null);
+      }
+      secimEkrani.style.display = "none";
+      testEkrani.style.display = "block";
+      testListesineDonBtn.style.display = "inline-block";
+      anaBaslik.textContent = `Yığın & Dönüşümler — Test ${aktifTestIdx + 1}`;
+      testBaslikMetni.textContent = `Test ${aktifTestIdx + 1}`;
+      soruGoster();
+    }
+
+    function soruGoster() {
+      const mevcutTest = SABIT_TESTLER[aktifTestIdx];
+      const mevcutCevaplar = verilenCevaplar[aktifTestIdx];
+      const dogruSayisi = dogruSayisiniHesapla();
+
+      ilerlemeMetni.textContent = `Soru ${soruIdx + 1} / ${mevcutTest.length}`;
+      puanMetni.textContent = `Doğru: ${dogruSayisi}`;
+      oncekiBtn.disabled = soruIdx === 0;
+      sonrakiBtn.disabled = soruIdx === mevcutTest.length - 1;
+
+      const s = mevcutTest[soruIdx];
+      const secilenIdx = mevcutCevaplar[soruIdx];
+
+      soruEtiketi.textContent = s.etiket;
+      soruMetni.textContent = s.soru;
+
+      if (s.kod) {
+        kodKutusu.style.display = "block";
+        kodKutusu.textContent = s.kod;
+      } else {
+        kodKutusu.style.display = "none";
+      }
+
+      siklarAlani.innerHTML = "";
+      s.siklar.forEach((metin, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sik-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}) ${metin}`;
+        btn.disabled = secilenIdx !== null;
+
+        if (secilenIdx !== null) {
+          if (i === s.dogruIndex) {
+            btn.classList.add("dogru");
+          } else if (i === secilenIdx) {
+            btn.classList.add("yanlis");
+          }
+        }
+
+        btn.onclick = () => cevapSec(i);
+        siklarAlani.appendChild(btn);
+      });
+
+      aciklamaKutusu.className = "aciklama-kutu";
+      aciklamaKutusu.textContent = "";
+      if (secilenIdx !== null) {
+        if (secilenIdx === s.dogruIndex) {
+          aciklamaKutusu.className = "aciklama-kutu dogru-aciklama";
+          aciklamaKutusu.textContent = "Doğru cevap.";
+        } else {
+          aciklamaKutusu.className = "aciklama-kutu yanlis-aciklama";
+          aciklamaKutusu.textContent = s.aciklama;
+        }
+      }
+    }
+
+    function cevapSec(secilenIdx) {
+      const mevcutCevaplar = verilenCevaplar[aktifTestIdx];
+      if (mevcutCevaplar[soruIdx] !== null) return;
+      mevcutCevaplar[soruIdx] = secilenIdx;
+      soruGoster();
+    }
+
+    secimEkrani.addEventListener("click", (e) => {
+      const kart = e.target.closest(".test-kart");
+      if (!kart) return;
+      testAc(Number(kart.dataset.test), false);
+    });
+
+    testListesineDonBtn.onclick = listeyeDon;
+    oncekiBtn.onclick = () => {
+      if (soruIdx > 0) {
+        soruIdx--;
+        soruGoster();
+      }
+    };
+    sonrakiBtn.onclick = () => {
+      if (soruIdx < SABIT_TESTLER[aktifTestIdx].length - 1) {
+        soruIdx++;
+        soruGoster();
+      }
+    };
+    sifirlaBtn.onclick = () => testAc(aktifTestIdx, true);
+  </script>
+</body>
+</html>

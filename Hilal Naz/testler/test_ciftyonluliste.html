@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Çift Yönlü Bağlı Listeler — Test</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc; --bg-kart: #ffffff; --metin-ana: #0f172a; --kenarlik: #e2e8f0;
+      --btn-ana: #2563eb; --btn-ikincil: #475569; --btn-geri: #334155;
+      --dogru-bg: #dcfce7; --dogru-kenar: #16a34a; --dogru-metin: #14532d;
+      --yanlis-bg: #fee2e2; --yanlis-kenar: #dc2626; --yanlis-metin: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--bg-sayfa); color: var(--metin-ana); padding: 24px; }
+    .kapsayici { max-width: 820px; margin: 0 auto; }
+    .ust-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .ust-bar h2 { margin: 0; }
+    .geri-link { text-decoration: none; background: var(--btn-geri); color: #fff; font-size: 13px; font-weight: bold; padding: 7px 12px; border-radius: 6px; }
+    .durum-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: bold; }
+    .soru-karti { background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 10px; padding: 20px; }
+    .soru-etiket { display: inline-block; font-size: 11.5px; font-weight: bold; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .soru-metni { font-size: 17px; font-weight: bold; line-height: 1.5; margin-bottom: 14px; }
+    .kod-kutusu { background: #0f172a; color: #e2e8f0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.5; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; white-space: pre-wrap; display: none; }
+    .siklar { display: flex; flex-direction: column; gap: 10px; }
+    .sik-btn { text-align: left; padding: 12px 14px; border: 2px solid var(--kenarlik); border-radius: 8px; background: var(--bg-kart); color: var(--metin-ana); font-size: 14px; font-weight: bold; cursor: pointer; }
+    .sik-btn.dogru { background: var(--dogru-bg); border-color: var(--dogru-kenar); color: var(--dogru-metin); }
+    .sik-btn.yanlis { background: var(--yanlis-bg); border-color: var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .aciklama-kutu { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; display: none; }
+    .aciklama-kutu.dogru-aciklama { display: block; background: var(--dogru-bg); border: 1px solid var(--dogru-kenar); color: var(--dogru-metin); }
+    .aciklama-kutu.yanlis-aciklama { display: block; background: var(--yanlis-bg); border: 1px solid var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .alt-kontroller { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button.aksiyon-btn { padding: 9px 15px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; cursor: pointer; }
+    #sonrakiBtn { background: var(--btn-ana); }
+    #yeniSetBtn { background: var(--btn-ikincil); }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <div class="ust-bar">
+      <h2>Çift Yönlü Bağlı Listeler — Testi</h2>
+      <a class="geri-link" href="../index.html">← Ana Menü</a>
+    </div>
+    <div class="durum-bar">
+      <span id="ilerlemeMetni">Soru 1 / 6</span>
+      <span id="puanMetni">Doğru: 0</span>
+    </div>
+    <div class="soru-karti">
+      <div id="soruEtiketi" class="soru-etiket">Kavram</div>
+      <div id="soruMetni" class="soru-metni"></div>
+      <div id="kodKutusu" class="kod-kutusu"></div>
+      <div id="siklarAlani" class="siklar"></div>
+      <div id="aciklamaKutusu" class="aciklama-kutu"></div>
+      <div class="alt-kontroller">
+        <button id="yeniSetBtn" class="aksiyon-btn" type="button">Yeni Rastgele Test Üret</button>
+        <button id="sonrakiBtn" class="aksiyon-btn" type="button" disabled>Sonraki Soru →</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function sikliSoruHazirla(soruObj) {
+      const dogruMetin = soruObj.siklar[soruObj.dogruIndex];
+      const karisikSiklar = karistir(soruObj.siklar);
+      return {
+        ...soruObj,
+        siklar: karisikSiklar,
+        dogruIndex: karisikSiklar.indexOf(dogruMetin)
+      };
+    }
+
+    const SABIT_HAVUZ = [
+      {
+        id: "cy_s1",
+        etiket: "Düğüm Alanları",
+        soru: "Çift yönlü bağlı listede (Doubly Linked List) her düğümde hangi alanlar bulunur?",
+        kod: "",
+        siklar: ["Veri (data), önceki düğüm işaretçisi (prev) ve sonraki düğüm işaretçisi (next)", "Yalnızca veri ve next", "Yalnızca veri ve prev", "Sadece sağ çocuk ve sol çocuk"],
+        dogruIndex: 0,
+        aciklama: "Çift yönlü bağlı liste düğümü veriye ek olarak hem prev (önceki) hem de next (sonraki) bağlantısını tutar."
+      },
+      {
+        id: "cy_s2",
+        etiket: "İki Yönlü Gezinme",
+        soru: "Çift yönlü bağlı listenin tek yönlü bağlı listeye göre en belirgin üstünlüğü nedir?",
+        kod: "",
+        siklar: ["Hem ileri (next) hem geri (prev) yönde doğrudan ilerleyebilmek", "Hiç işaretçi kullanmamak", "Bellekte hiç yer kaplamamak", "Sadece 1 eleman tutabilmek"],
+        dogruIndex: 0,
+        aciklama: "prev referansı sayesinde listede geriye doğru da kolayca hareket edilebilir ve düğüm silerken önceki düğüm doğrudan bulunur."
+      },
+      {
+        id: "cy_s3",
+        etiket: "Uç Bağlantıları",
+        soru: "Standart (dairesel olmayan) çift yönlü bağlı listede head düğümünün prev ve tail düğümünün next değeri nedir?",
+        kod: "",
+        siklar: ["head.prev = null ve tail.next = null", "head.prev = tail ve tail.next = head", "İkisi de baş düğümü gösterir", "head.prev = head ve tail.next = tail"],
+        dogruIndex: 0,
+        aciklama: "Dairesel olmayan çift yönlü listede ilk düğümün öncesi ve son düğümün sonrası null olur."
+      },
+      {
+        id: "cy_s4",
+        etiket: "Ek Bağlantı Maliyeti",
+        soru: "Çift yönlü bağlı listenin tek yönlü bağlı listeye göre dezavantajı nedir?",
+        kod: "",
+        siklar: ["Her düğümde fazladan prev işaretçisi tutulduğu için daha fazla bellek ve bağlantı güncellemesi gerekir", "Arama süresi her zaman O(1) değildir", "Başa eleman eklenemez", "Boş olamaz"],
+        dogruIndex: 0,
+        aciklama: "Ekstra prev referansı düğüm başına daha fazla bellek tüketir ve ekleme/silme sırasında daha fazla işaretçi güncellenir."
+      },
+      {
+        id: "cy_s5",
+        etiket: "Başa Ekleme",
+        soru: "Boş olmayan çift yönlü bağlı listenin başına yeni bir düğüm eklenirken eski head'in hangi alanı güncellenir?",
+        kod: "",
+        siklar: ["eskiHead.prev = yeni", "eskiHead.next = yeni", "yeni.prev = eskiHead", "hiçbir alanı değişmez"],
+        dogruIndex: 0,
+        aciklama: "Başa eklemede yeni.next = eskiHead yapılır ve eski baş düğümün geri bağlantısı eskiHead.prev = yeni olarak ayarlanır."
+      },
+      {
+        id: "cy_s6",
+        etiket: "Düğüm Silme Kolaylığı",
+        soru: "Elinde doğrudan bir düğüm referansı varken çift yönlü bağlı listede o düğümü silmek neden daha pratiktir?",
+        kod: "",
+        siklar: ["dugum.prev üzerinden önceki düğüme doğrudan erişilebildiği için", "Liste otomatik sıralandığı için", "next bağlantısına gerek olmadığı için", "Silinen düğüm bellekte kalmadığı için"],
+        dogruIndex: 0,
+        aciklama: "dugum.prev ve dugum.next işaretçileri sayesinde önceki ve sonraki düğümler baştan tarama yapılmadan birbirine bağlanır."
+      }
+    ];
+
+    function rastgeleDortlu() {
+      const s = new Set();
+      while (s.size < 4) s.add(Math.floor(Math.random() * 85) + 10);
+      return [...s];
+    }
+
+    const DINAMIK_SABLONLAR = [
+      () => {
+        const [a, b, c] = rastgeleDortlu();
+        return {
+          id: "cy_d1",
+          etiket: "Dinamik Prev & Next",
+          soru: `null ← [${a}] ⇄ [${b}] ⇄ [${c}] → null çift yönlü listesinde [${b}] düğümünün prev ve next değerleri nedir?`,
+          kod: "",
+          siklar: [`prev = ${a}, next = ${c}`, `prev = ${c}, next = ${a}`, `prev = null, next = ${c}`, `prev = ${a}, next = null`],
+          dogruIndex: 0,
+          aciklama: `[${b}] düğümünün solunda ${a} (prev), sağında ise ${c} (next) bulunur.`
+        };
+      },
+      () => {
+        const [a, b, c, x] = rastgeleDortlu();
+        return {
+          id: "cy_d2",
+          etiket: "Dinamik Başa Ekleme",
+          soru: `Liste [${a}] ⇄ [${b}] ⇄ [${c}] iken başa ${x} eklendiğinde yeni head ve [${a}].prev değeri nedir?`,
+          kod: "",
+          siklar: [`head = ${x} ve [${a}].prev = ${x}`, `head = ${a} ve [${x}].prev = ${a}`, `head = ${x} ve [${a}].prev = null`, `head = ${c} ve [${a}].prev = ${x}`],
+          dogruIndex: 0,
+          aciklama: `${x} yeni baş düğüm olur ve eski baş olan ${a}'nın prev referansı ${x}'i gösterir.`
+        };
+      },
+      () => {
+        const [a, b, c, x] = rastgeleDortlu();
+        return {
+          id: "cy_d3",
+          etiket: "Dinamik Sona Ekleme",
+          soru: `Liste [${a}] ⇄ [${b}] ⇄ [${c}] iken sona ${x} eklendiğinde [${x}].prev ve [${x}].next ne olur?`,
+          kod: "",
+          siklar: [`[${x}].prev = ${c} ve [${x}].next = null`, `[${x}].prev = null ve [${x}].next = ${c}`, `[${x}].prev = ${b} ve [${x}].next = null`, `[${x}].prev = ${c} ve [${x}].next = ${a}`],
+          dogruIndex: 0,
+          aciklama: `Sona eklenen ${x} düğümünün öncesinde ${c} olduğu için prev = ${c}, sonrasında düğüm olmadığı için next = null olur.`
+        };
+      },
+      () => {
+        const [a, b, c] = rastgeleDortlu();
+        return {
+          id: "cy_d4",
+          etiket: "Dinamik Ortadan Silme",
+          soru: `null ← [${a}] ⇄ [${b}] ⇄ [${c}] → null listesinde ortadaki [${b}] düğümü silinirse [${a}].next ve [${c}].prev nasıl güncellenir?`,
+          kod: "",
+          siklar: [`[${a}].next = ${c} ve [${c}].prev = ${a}`, `[${a}].next = null ve [${c}].prev = null`, `[${a}].next = ${b} ve [${c}].prev = ${b}`, "Yalnızca head güncellenir"],
+          dogruIndex: 0,
+          aciklama: `${b} aradan çıkarıldığında ${a}'nın sonraki düğümü ${c}, ${c}'nin önceki düğümü ise ${a} olur.`
+        };
+      },
+      () => {
+        const [a, b, c] = rastgeleDortlu();
+        return {
+          id: "cy_d5",
+          etiket: "Dinamik Geri Hareket",
+          soru: `Son düğümü [${c}] olan null ← [${a}] ⇄ [${b}] ⇄ [${c}] → null listesinde [${c}].prev.prev değeri nedir?`,
+          kod: "",
+          siklar: [`${a}`, `${b}`, `${c}`, "null"],
+          dogruIndex: 0,
+          aciklama: `[${c}].prev düğümü ${b}'dir; onun da .prev bağlantısı ${a} düğümüne gider.`
+        };
+      },
+      () => {
+        const [a, b, c] = rastgeleDortlu();
+        return {
+          id: "cy_d6",
+          etiket: "Dinamik Baştan Silme",
+          soru: `null ← [${a}] ⇄ [${b}] ⇄ [${c}] → null listesinde ilk düğüm [${a}] silinirse yeni head ve [${b}].prev ne olur?`,
+          kod: "",
+          siklar: [`head = ${b} ve [${b}].prev = null`, `head = ${c} ve [${b}].prev = ${a}`, `head = ${b} ve [${b}].prev = ${c}`, "head = null ve boyut = 0"],
+          dogruIndex: 0,
+          aciklama: `${a} silindiğinde yeni baş düğüm ${b} olur ve önünde eleman kalmadığı için [${b}].prev = null yapılır.`
+        };
+      },
+      () => {
+        const [a, b, c, d] = rastgeleDortlu();
+        return {
+          id: "cy_d7",
+          etiket: "Dinamik Araya Ekleme",
+          soru: `[${a}] ⇄ [${b}] ⇄ [${c}] listesinde [${a}] ile [${b}] arasına ${d} düğümü eklenirse [${d}].prev ve [${d}].next ne olur?`,
+          kod: "",
+          siklar: [`[${d}].prev = ${a} ve [${d}].next = ${b}`, `[${d}].prev = ${b} ve [${d}].next = ${a}`, `[${d}].prev = null ve [${d}].next = ${c}`, `[${d}].prev = ${c} ve [${d}].next = null`],
+          dogruIndex: 0,
+          aciklama: `${d} düğümü ${a} ile ${b} arasına yerleştiği için önceki düğümü ${a}, sonraki düğümü ${b} olur.`
+        };
+      },
+      () => {
+        const [a, b] = rastgeleDortlu();
+        return {
+          id: "cy_d8",
+          etiket: "Dinamik Tek Düğüm",
+          soru: `Yalnızca [${a}] düğümünden oluşan çift yönlü bağlı listede [${a}].prev ve [${a}].next değerleri nedir?`,
+          kod: "",
+          siklar: ["prev = null ve next = null", `prev = ${b} ve next = ${b}`, `prev = ${a} ve next = null`, `prev = null ve next = ${a}`],
+          dogruIndex: 0,
+          aciklama: `Listede tek bir düğüm olduğunda hem öncesinde hem sonrasında düğüm olmadığı için prev ve next null olur.`
+        };
+      }
+    ];
+
+    let sonKullanilanIdler = new Set();
+    let sorular = [], idx = 0, dogru = 0, bitti = false;
+
+    const ilerlemeMetni = document.getElementById("ilerlemeMetni");
+    const puanMetni = document.getElementById("puanMetni");
+    const soruEtiketi = document.getElementById("soruEtiketi");
+    const soruMetni = document.getElementById("soruMetni");
+    const kodKutusu = document.getElementById("kodKutusu");
+    const siklarAlani = document.getElementById("siklarAlani");
+    const aciklamaKutusu = document.getElementById("aciklamaKutusu");
+    const sonrakiBtn = document.getElementById("sonrakiBtn");
+    const yeniSetBtn = document.getElementById("yeniSetBtn");
+
+    function baslat() {
+      const uygunSabit = SABIT_HAVUZ.filter((s) => !sonKullanilanIdler.has(s.id));
+      const sabitKaynak = uygunSabit.length >= 2 ? uygunSabit : SABIT_HAVUZ;
+      const seciliSabit = karistir(sabitKaynak).slice(0, 2);
+
+      const uygunDinamik = DINAMIK_SABLONLAR.filter((fn) => !sonKullanilanIdler.has(fn().id));
+      const dinamikKaynak = uygunDinamik.length >= 4 ? uygunDinamik : DINAMIK_SABLONLAR;
+      const seciliDinamik = karistir(dinamikKaynak).slice(0, 4).map((fn) => fn());
+
+      const yeniListe = karistir([...seciliSabit, ...seciliDinamik]).map(sikliSoruHazirla);
+
+      if (sonKullanilanIdler.size > 8) sonKullanilanIdler.clear();
+      yeniListe.forEach((s) => sonKullanilanIdler.add(s.id));
+
+      sorular = yeniListe;
+      idx = 0; dogru = 0;
+      soruCiz();
+    }
+
+    function soruCiz() {
+      bitti = false; sonrakiBtn.disabled = true;
+      aciklamaKutusu.className = "aciklama-kutu"; aciklamaKutusu.textContent = "";
+      if (idx >= sorular.length) {
+        ilerlemeMetni.textContent = `Tamamlandı (${sorular.length} / ${sorular.length})`;
+        puanMetni.textContent = `Doğru: ${dogru} / ${sorular.length}`;
+        soruEtiketi.textContent = "Sonuç";
+        soruMetni.textContent = `Test bitti! ${sorular.length} sorudan ${dogru} doğru yaptın.`;
+        kodKutusu.style.display = "none"; siklarAlani.innerHTML = ""; sonrakiBtn.style.display = "none";
+        return;
+      }
+      sonrakiBtn.style.display = "inline-block";
+      sonrakiBtn.textContent = idx === sorular.length - 1 ? "Testi Bitir" : "Sonraki Soru →";
+      const s = sorular[idx];
+      ilerlemeMetni.textContent = `Soru ${idx + 1} / ${sorular.length}`;
+      puanMetni.textContent = `Doğru: ${dogru}`;
+      soruEtiketi.textContent = s.etiket;
+      soruMetni.textContent = s.soru;
+      if (s.kod) { kodKutusu.style.display = "block"; kodKutusu.textContent = s.kod; }
+      else { kodKutusu.style.display = "none"; }
+      siklarAlani.innerHTML = "";
+      s.siklar.forEach((m, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "sik-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}) ${m}`;
+        btn.onclick = () => sec(i, btn);
+        siklarAlani.appendChild(btn);
+      });
+    }
+
+    function sec(secIdx, btn) {
+      if (bitti) return; bitti = true;
+      const s = sorular[idx];
+      const btns = siklarAlani.querySelectorAll(".sik-btn");
+      btns.forEach((b) => (b.disabled = true));
+      if (secIdx === s.dogruIndex) {
+        dogru++; btn.classList.add("dogru");
+        puanMetni.textContent = `Doğru: ${dogru}`;
+        aciklamaKutusu.className = "aciklama-kutu dogru-aciklama";
+        aciklamaKutusu.textContent = `Doğru! ${s.aciklama}`;
+      } else {
+        btn.classList.add("yanlis");
+        btns[s.dogruIndex].classList.add("dogru");
+        aciklamaKutusu.className = "aciklama-kutu yanlis-aciklama";
+        aciklamaKutusu.textContent = s.aciklama;
+      }
+      sonrakiBtn.disabled = false;
+    }
+
+    sonrakiBtn.onclick = () => { idx++; soruCiz(); };
+    yeniSetBtn.onclick = baslat;
+    baslat();
+  </script>
+</body>
+</html>

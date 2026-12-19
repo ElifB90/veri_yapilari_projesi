@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Asimptotik Notasyon (O, Ω, Θ) — Test</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc; --bg-kart: #ffffff; --metin-ana: #0f172a; --kenarlik: #e2e8f0;
+      --btn-ana: #2563eb; --btn-ikincil: #475569; --btn-geri: #334155;
+      --dogru-bg: #dcfce7; --dogru-kenar: #16a34a; --dogru-metin: #14532d;
+      --yanlis-bg: #fee2e2; --yanlis-kenar: #dc2626; --yanlis-metin: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--bg-sayfa); color: var(--metin-ana); padding: 24px; }
+    .kapsayici { max-width: 820px; margin: 0 auto; }
+    .ust-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .ust-bar h2 { margin: 0; }
+    .geri-link { text-decoration: none; background: var(--btn-geri); color: #fff; font-size: 13px; font-weight: bold; padding: 7px 12px; border-radius: 6px; }
+    .durum-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: bold; }
+    .soru-karti { background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 10px; padding: 20px; }
+    .soru-etiket { display: inline-block; font-size: 11.5px; font-weight: bold; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .soru-metni { font-size: 17px; font-weight: bold; line-height: 1.5; margin-bottom: 14px; }
+    .kod-kutusu { background: #0f172a; color: #e2e8f0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.5; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; white-space: pre-wrap; display: none; }
+    .siklar { display: flex; flex-direction: column; gap: 10px; }
+    .sik-btn { text-align: left; padding: 12px 14px; border: 2px solid var(--kenarlik); border-radius: 8px; background: var(--bg-kart); color: var(--metin-ana); font-size: 14px; font-weight: bold; cursor: pointer; }
+    .sik-btn.dogru { background: var(--dogru-bg); border-color: var(--dogru-kenar); color: var(--dogru-metin); }
+    .sik-btn.yanlis { background: var(--yanlis-bg); border-color: var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .aciklama-kutu { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; display: none; }
+    .aciklama-kutu.dogru-aciklama { display: block; background: var(--dogru-bg); border: 1px solid var(--dogru-kenar); color: var(--dogru-metin); }
+    .aciklama-kutu.yanlis-aciklama { display: block; background: var(--yanlis-bg); border: 1px solid var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .alt-kontroller { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button.aksiyon-btn { padding: 9px 15px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; cursor: pointer; }
+    #sonrakiBtn { background: var(--btn-ana); }
+    #yeniSetBtn { background: var(--btn-ikincil); }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <div class="ust-bar">
+      <h2>Asimptotik Notasyon (O, Ω, Θ) — Testi</h2>
+      <a class="geri-link" href="../index.html">← Ana Menü</a>
+    </div>
+    <div class="durum-bar">
+      <span id="ilerlemeMetni">Soru 1 / 6</span>
+      <span id="puanMetni">Doğru: 0</span>
+    </div>
+    <div class="soru-karti">
+      <div id="soruEtiketi" class="soru-etiket">Kavram</div>
+      <div id="soruMetni" class="soru-metni"></div>
+      <div id="kodKutusu" class="kod-kutusu"></div>
+      <div id="siklarAlani" class="siklar"></div>
+      <div id="aciklamaKutusu" class="aciklama-kutu"></div>
+      <div class="alt-kontroller">
+        <button id="yeniSetBtn" class="aksiyon-btn" type="button">Yeni Rastgele Test Üret</button>
+        <button id="sonrakiBtn" class="aksiyon-btn" type="button" disabled>Sonraki Soru →</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function sikliSoruHazirla(soruObj) {
+      const dogruMetin = soruObj.siklar[soruObj.dogruIndex];
+      const karisikSiklar = karistir(soruObj.siklar);
+      return {
+        ...soruObj,
+        siklar: karisikSiklar,
+        dogruIndex: karisikSiklar.indexOf(dogruMetin)
+      };
+    }
+
+    const SABIT_HAVUZ = [
+      {
+        id: "nt_s1",
+        etiket: "Büyük O (Upper Bound)",
+        soru: "Big-O (O) notasyonu algoritma analizinde temel olarak neyi ifade eder?",
+        kod: "",
+        siklar: ["Büyük n değerleri için asimptotik üst sınırı", "Kesin çalışma süresini saniye cinsinden", "Yalnızca en iyi durumu", "Bellek adreslerinin sırasını"],
+        dogruIndex: 0,
+        aciklama: "Big-O notasyonu, yeterince büyük n girdileri için fonksiyonun büyüme hızının üst sınırını gösterir."
+      },
+      {
+        id: "nt_s2",
+        etiket: "Büyük Omega (Lower Bound)",
+        soru: "Big-Omega (Ω) notasyonu hangi sınırı temsil eder?",
+        kod: "",
+        siklar: ["Asimptotik alt sınırı", "Asimptotik üst sınırı", "Sabit bellek boyutunu", "İkili arama ağacı yüksekliğini"],
+        dogruIndex: 0,
+        aciklama: "Ω notasyonu, büyük n değerleri için çalışma süresinin veya adım sayısının en az ne kadar artacağını belirten alt sınırdır."
+      },
+      {
+        id: "nt_s3",
+        etiket: "Büyük Theta (Tight Bound)",
+        soru: "Bir fonksiyonun büyüme hızı hem O(g(n)) hem de Ω(g(n)) ile sınırlandığında hangi notasyon kullanılır?",
+        kod: "",
+        siklar: ["Θ(g(n)) (Sıkı / Kesin Asimptotik Sınır)", "O(1)", "Ω(2^n)", "O(log n)"],
+        dogruIndex: 0,
+        aciklama: "Alt ve üst asimptotik sınır aynı mertebede buluştuğunda büyüme hızı Θ(g(n)) ile ifade edilir."
+      },
+      {
+        id: "nt_s4",
+        etiket: "Sabit Katsayılar",
+        soru: "Asimptotik notasyon yazarken çarpım halindeki sabit katsayılar (örneğin 7n² yerine n²) neden atılır?",
+        kod: "",
+        siklar: ["Büyük n değerlerinde asıl belirleyici olan büyüme eğilimini (mertebeyi) öne çıkarmak için", "Çarpma işlemi geçersiz olduğu için", "n değeri her zaman 0 alındığı için", "Dizilerde çarpma yapılamadığı için"],
+        dogruIndex: 0,
+        aciklama: "Asimptotik analizde donanım ve sabit çarpan farklarından arınarak n büyüdükçe artışın hangi fonksiyona benzediğine odaklanılır."
+      },
+      {
+        id: "nt_s5",
+        etiket: "Düşük Dereceli Terimler",
+        soru: "n² + 50n + 100 gibi bir ifadede n büyüdükçe baskın olan terim hangisidir?",
+        kod: "",
+        siklar: ["n² terimi", "50n terimi", "100 sabiti", "Hepsi eşit baskındır"],
+        dogruIndex: 0,
+        aciklama: "n çok büyüdüğünde n² değeri, doğrusal 50n ve sabit 100 terimlerine kıyasla çok daha hızlı artar ve baskın hale gelir."
+      },
+      {
+        id: "nt_s6",
+        etiket: "Büyüme Hızı Karşılaştırması",
+        soru: "Büyük n değerleri için aşağıdaki büyüme hızlarından hangisi en hızlı artan fonksiyondur?",
+        kod: "",
+        siklar: ["2^n (Üstel)", "n² (Karesel)", "n log n (Log-doğrusal)", "n (Doğrusal)"],
+        dogruIndex: 0,
+        aciklama: "Üstel büyüme (2^n), polinom ve logaritmik büyümelere göre n arttıkça çok daha hızlı büyür."
+      }
+    ];
+
+    const DINAMIK_SABLONLAR = [
+      () => {
+        const k1 = Math.floor(Math.random() * 8) + 2; // 2..9
+        const k2 = Math.floor(Math.random() * 15) + 3;
+        const sabit = Math.floor(Math.random() * 40) + 5;
+        return {
+          id: "nt_d1",
+          etiket: "Dinamik Big-O Sadeleştirme",
+          soru: `f(n) = ${k1}n² + ${k2}n + ${sabit} fonksiyonunun Big-O notasyonu nedir?`,
+          kod: "",
+          siklar: ["O(n²)", "O(n)", "O(n³)", "O(1)"],
+          dogruIndex: 0,
+          aciklama: `En yüksek dereceli terim ${k1}n² olduğu için sabit katsayı ve alt terimler atıldığında sonuç O(n²) olur.`
+        };
+      },
+      () => {
+        const k1 = Math.floor(Math.random() * 7) + 2;
+        const k2 = Math.floor(Math.random() * 12) + 1;
+        return {
+          id: "nt_d2",
+          etiket: "Dinamik Doğrusal Notasyon",
+          soru: `f(n) = ${k1}n + ${k2} fonksiyonunun asimptotik büyüme sınıfı (Θ) hangisidir?`,
+          kod: "",
+          siklar: ["Θ(n)", "Θ(n²)", "Θ(1)", "Θ(log n)"],
+          dogruIndex: 0,
+          aciklama: `${k1}n + ${k2} ifadesinde baskın terim n olduğu için büyüme mertebesi Θ(n)'dir.`
+        };
+      },
+      () => {
+        const c = Math.floor(Math.random() * 90) + 10;
+        return {
+          id: "nt_d3",
+          etiket: "Dinamik Sabit Zaman",
+          soru: `Girdi boyutu n'den bağımsız olarak her zaman ${c} temel adım süren bir işlemin karmaşıklığı nedir?`,
+          kod: "",
+          siklar: ["O(1)", "O(n)", "O(log n)", "O(n²)"],
+          dogruIndex: 0,
+          aciklama: `Adım sayısı n büyüdükçe artmadığı ve sabit kaldığı için karmaşıklık O(1) (sabit zaman) olur.`
+        };
+      },
+      () => {
+        const kat = karistir([2, 3, 4])[0];
+        const ek = Math.floor(Math.random() * 20) + 5;
+        return {
+          id: "nt_d4",
+          etiket: "Dinamik n log n İfadesi",
+          soru: `T(n) = ${kat}n log₂(n) + ${ek}n + 12 ifadesinin Big-O karşılığı nedir?`,
+          kod: "",
+          siklar: ["O(n log n)", "O(n)", "O(n²)", "O(log n)"],
+          dogruIndex: 0,
+          aciklama: `Büyük n değerleri için n log n, doğrusal n teriminden daha hızlı büyüdüğü için sonuç O(n log n) olur.`
+        };
+      },
+      () => {
+        const a = Math.floor(Math.random() * 6) + 2;
+        const b = Math.floor(Math.random() * 9) + 1;
+        return {
+          id: "nt_d5",
+          etiket: "Dinamik Kübik Terim",
+          soru: `f(n) = ${a}n³ + ${b}n² + 100n fonksiyonunun Big-O gösterimi hangisidir?`,
+          kod: "",
+          siklar: ["O(n³)", "O(n²)", "O(n)", "O(2^n)"],
+          dogruIndex: 0,
+          aciklama: `İfadede en yüksek kuvvet n³ olduğu için baskın mertebe O(n³)'tür.`
+        };
+      },
+      () => {
+        const n1 = Math.floor(Math.random() * 5) + 2;
+        const n2 = n1 + 3;
+        return {
+          id: "nt_d6",
+          etiket: "Dinamik İç İçe Döngü",
+          soru: `Dış döngüsü 0'dan n'e, iç döngüsü 0'dan n'e çalışan (her adımda sabit işlem yapan) iç içe iki döngünün zaman karmaşıklığı nedir?`,
+          kod: `for (int i = 0; i < n; i++) {\n    for (int j = 0; j < n; j++) {\n        // sabit islem\n    }\n}`,
+          siklar: ["O(n²)", "O(n)", "O(log n)", "O(1)"],
+          dogruIndex: 0,
+          aciklama: `n tekrarlı dış döngünün her adımında n tekrarlı iç döngü çalıştığı için toplam adım sayısı n · n = n² mertebesindedir.`
+        };
+      },
+      () => {
+        const alt = karistir([2, 3])[0];
+        return {
+          id: "nt_d7",
+          etiket: "Dinamik Logaritmik Adım",
+          soru: `Her adımda problem boyutu n'i ${alt}'e bölen (örneğin n = n / ${alt}) bir döngünün adım sayısı hangi mertebededir?`,
+          kod: "",
+          siklar: ["O(log n)", "O(n)", "O(n²)", "O(1)"],
+          dogruIndex: 0,
+          aciklama: `Her adımda boyut ${alt} çarpanıyla küçüldüğü için adım sayısı logaritmik mertebede, yani O(log n) olur.`
+        };
+      },
+      () => {
+        const x = Math.floor(Math.random() * 50) + 10;
+        const y = Math.floor(Math.random() * 50) + 10;
+        return {
+          id: "nt_d8",
+          etiket: "Dinamik Ardışık Bloklar",
+          soru: `Ardışık çalışan iki ayrı bloktan birincisi Θ(n) ve ikincisi Θ(n²) karmaşıklığa sahipse toplam zaman karmaşıklığı nedir?`,
+          kod: "",
+          siklar: ["Θ(n²)", "Θ(n)", "Θ(n³)", "Θ(1)"],
+          dogruIndex: 0,
+          aciklama: `Ardışık blokların toplam maliyeti n² + n mertebesindedir ve büyük n için baskın olan Θ(n²)'dir.`
+        };
+      }
+    ];
+
+    let sonKullanilanIdler = new Set();
+    let sorular = [], idx = 0, dogru = 0, bitti = false;
+
+    const ilerlemeMetni = document.getElementById("ilerlemeMetni");
+    const puanMetni = document.getElementById("puanMetni");
+    const soruEtiketi = document.getElementById("soruEtiketi");
+    const soruMetni = document.getElementById("soruMetni");
+    const kodKutusu = document.getElementById("kodKutusu");
+    const siklarAlani = document.getElementById("siklarAlani");
+    const aciklamaKutusu = document.getElementById("aciklamaKutusu");
+    const sonrakiBtn = document.getElementById("sonrakiBtn");
+    const yeniSetBtn = document.getElementById("yeniSetBtn");
+
+    function baslat() {
+      const uygunSabit = SABIT_HAVUZ.filter((s) => !sonKullanilanIdler.has(s.id));
+      const sabitKaynak = uygunSabit.length >= 2 ? uygunSabit : SABIT_HAVUZ;
+      const seciliSabit = karistir(sabitKaynak).slice(0, 2);
+
+      const uygunDinamik = DINAMIK_SABLONLAR.filter((fn) => !sonKullanilanIdler.has(fn().id));
+      const dinamikKaynak = uygunDinamik.length >= 4 ? uygunDinamik : DINAMIK_SABLONLAR;
+      const seciliDinamik = karistir(dinamikKaynak).slice(0, 4).map((fn) => fn());
+
+      const yeniListe = karistir([...seciliSabit, ...seciliDinamik]).map(sikliSoruHazirla);
+
+      if (sonKullanilanIdler.size > 8) sonKullanilanIdler.clear();
+      yeniListe.forEach((s) => sonKullanilanIdler.add(s.id));
+
+      sorular = yeniListe;
+      idx = 0; dogru = 0;
+      soruCiz();
+    }
+
+    function soruCiz() {
+      bitti = false; sonrakiBtn.disabled = true;
+      aciklamaKutusu.className = "aciklama-kutu"; aciklamaKutusu.textContent = "";
+      if (idx >= sorular.length) {
+        ilerlemeMetni.textContent = `Tamamlandı (${sorular.length} / ${sorular.length})`;
+        puanMetni.textContent = `Doğru: ${dogru} / ${sorular.length}`;
+        soruEtiketi.textContent = "Sonuç";
+        soruMetni.textContent = `Test bitti! ${sorular.length} sorudan ${dogru} doğru yaptın.`;
+        kodKutusu.style.display = "none"; siklarAlani.innerHTML = ""; sonrakiBtn.style.display = "none";
+        return;
+      }
+      sonrakiBtn.style.display = "inline-block";
+      sonrakiBtn.textContent = idx === sorular.length - 1 ? "Testi Bitir" : "Sonraki Soru →";
+      const s = sorular[idx];
+      ilerlemeMetni.textContent = `Soru ${idx + 1} / ${sorular.length}`;
+      puanMetni.textContent = `Doğru: ${dogru}`;
+      soruEtiketi.textContent = s.etiket;
+      soruMetni.textContent = s.soru;
+      if (s.kod) { kodKutusu.style.display = "block"; kodKutusu.textContent = s.kod; }
+      else { kodKutusu.style.display = "none"; }
+      siklarAlani.innerHTML = "";
+      s.siklar.forEach((m, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "sik-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}) ${m}`;
+        btn.onclick = () => sec(i, btn);
+        siklarAlani.appendChild(btn);
+      });
+    }
+
+    function sec(secIdx, btn) {
+      if (bitti) return; bitti = true;
+      const s = sorular[idx];
+      const btns = siklarAlani.querySelectorAll(".sik-btn");
+      btns.forEach((b) => (b.disabled = true));
+      if (secIdx === s.dogruIndex) {
+        dogru++; btn.classList.add("dogru");
+        puanMetni.textContent = `Doğru: ${dogru}`;
+        aciklamaKutusu.className = "aciklama-kutu dogru-aciklama";
+        aciklamaKutusu.textContent = `Doğru! ${s.aciklama}`;
+      } else {
+        btn.classList.add("yanlis");
+        btns[s.dogruIndex].classList.add("dogru");
+        aciklamaKutusu.className = "aciklama-kutu yanlis-aciklama";
+        aciklamaKutusu.textContent = s.aciklama;
+      }
+      sonrakiBtn.disabled = false;
+    }
+
+    sonrakiBtn.onclick = () => { idx++; soruCiz(); };
+    yeniSetBtn.onclick = baslat;
+    baslat();
+  </script>
+</body>
+</html>

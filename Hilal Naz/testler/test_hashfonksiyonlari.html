@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hash Fonksiyonları — Test</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc; --bg-kart: #ffffff; --metin-ana: #0f172a; --kenarlik: #e2e8f0;
+      --btn-ana: #2563eb; --btn-ikincil: #475569; --btn-geri: #334155;
+      --dogru-bg: #dcfce7; --dogru-kenar: #16a34a; --dogru-metin: #14532d;
+      --yanlis-bg: #fee2e2; --yanlis-kenar: #dc2626; --yanlis-metin: #7f1d1d;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: var(--bg-sayfa); color: var(--metin-ana); padding: 24px; }
+    .kapsayici { max-width: 820px; margin: 0 auto; }
+    .ust-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .ust-bar h2 { margin: 0; }
+    .geri-link { text-decoration: none; background: var(--btn-geri); color: #fff; font-size: 13px; font-weight: bold; padding: 7px 12px; border-radius: 6px; }
+    .durum-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 8px; padding: 10px 14px; margin-bottom: 16px; font-size: 13.5px; font-weight: bold; }
+    .soru-karti { background: var(--bg-kart); border: 1px solid var(--kenarlik); border-radius: 10px; padding: 20px; }
+    .soru-etiket { display: inline-block; font-size: 11.5px; font-weight: bold; color: #1d4ed8; background: #eff6ff; border: 1px solid #bfdbfe; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px; }
+    .soru-metni { font-size: 17px; font-weight: bold; line-height: 1.5; margin-bottom: 14px; }
+    .kod-kutusu { background: #0f172a; color: #e2e8f0; font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 1.5; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; white-space: pre-wrap; display: none; }
+    .siklar { display: flex; flex-direction: column; gap: 10px; }
+    .sik-btn { text-align: left; padding: 12px 14px; border: 2px solid var(--kenarlik); border-radius: 8px; background: var(--bg-kart); color: var(--metin-ana); font-size: 14px; font-weight: bold; cursor: pointer; }
+    .sik-btn.dogru { background: var(--dogru-bg); border-color: var(--dogru-kenar); color: var(--dogru-metin); }
+    .sik-btn.yanlis { background: var(--yanlis-bg); border-color: var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .aciklama-kutu { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 14px; font-weight: bold; display: none; }
+    .aciklama-kutu.dogru-aciklama { display: block; background: var(--dogru-bg); border: 1px solid var(--dogru-kenar); color: var(--dogru-metin); }
+    .aciklama-kutu.yanlis-aciklama { display: block; background: var(--yanlis-bg); border: 1px solid var(--yanlis-kenar); color: var(--yanlis-metin); }
+    .alt-kontroller { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    button.aksiyon-btn { padding: 9px 15px; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; color: #fff; cursor: pointer; }
+    #sonrakiBtn { background: var(--btn-ana); }
+    #yeniSetBtn { background: var(--btn-ikincil); }
+  </style>
+</head>
+<body>
+  <div class="kapsayici">
+    <div class="ust-bar">
+      <h2>Hash Fonksiyonları — Testi</h2>
+      <a class="geri-link" href="../index.html">← Ana Menü</a>
+    </div>
+    <div class="durum-bar">
+      <span id="ilerlemeMetni">Soru 1 / 6</span>
+      <span id="puanMetni">Doğru: 0</span>
+    </div>
+    <div class="soru-karti">
+      <div id="soruEtiketi" class="soru-etiket">Kavram</div>
+      <div id="soruMetni" class="soru-metni"></div>
+      <div id="kodKutusu" class="kod-kutusu"></div>
+      <div id="siklarAlani" class="siklar"></div>
+      <div id="aciklamaKutusu" class="aciklama-kutu"></div>
+      <div class="alt-kontroller">
+        <button id="yeniSetBtn" class="aksiyon-btn" type="button">Yeni Rastgele Test Üret</button>
+        <button id="sonrakiBtn" class="aksiyon-btn" type="button" disabled>Sonraki Soru →</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    function karistir(dizi) {
+      const kopya = [...dizi];
+      for (let i = kopya.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kopya[i], kopya[j]] = [kopya[j], kopya[i]];
+      }
+      return kopya;
+    }
+
+    function sikliSoruHazirla(soruObj) {
+      const dogruMetin = soruObj.siklar[soruObj.dogruIndex];
+      const karisikSiklar = karistir(soruObj.siklar);
+      return {
+        ...soruObj,
+        siklar: karisikSiklar,
+        dogruIndex: karisikSiklar.indexOf(dogruMetin)
+      };
+    }
+
+    const SABIT_HAVUZ = [
+      {
+        id: "hf_s1",
+        etiket: "Deterministiklik",
+        soru: "İyi bir hash fonksiyonunun aynı anahtar (key) değeriyle tekrar çağrıldığında ne yapması beklenir?",
+        kod: "",
+        siklar: ["Her zaman aynı indis değerini üretmelidir", "Her seferinde rastgele farklı indis üretmelidir", "Anahtarı sıralı dizide aramalıdır", "Tablo boyutunu iki katına çıkarmalıdır"],
+        dogruIndex: 0,
+        aciklama: "Hash fonksiyonu deterministik olmalıdır; aynı girdi verildiğinde her zaman aynı hash adresini üretir."
+      },
+      {
+        id: "hf_s2",
+        etiket: "İndis Aralığı",
+        soru: "Boyutu M olan bir tablo için üretilen hash değerinin hangi aralıkta olması gerekir?",
+        kod: "",
+        siklar: ["0 ile M - 1 arasında", "1 ile M arasında", "-M ile M arasında", "Yalnızca 0 ile M / 2 arasında"],
+        dogruIndex: 0,
+        aciklama: "0 tabanlı indekslemede geçerli tablo gözleri 0'dan başlar ve M - 1 indisinde biter."
+      },
+      {
+        id: "hf_s3",
+        etiket: "Modüler Aritmetik",
+        soru: "Klasik bölme (modulo) hash yönteminde tablo indisi nasıl hesaplanır?",
+        kod: "",
+        siklar: ["anahtar % tabloBoyutu", "anahtar / tabloBoyutu", "anahtar + tabloBoyutu", "anahtar * tabloBoyutu"],
+        dogruIndex: 0,
+        aciklama: "Bölme yönteminde anahtarın tablo boyutuna bölümünden kalan (anahtar % M) doğrudan tablo indisini verir."
+      },
+      {
+        id: "hf_s4",
+        etiket: "Dağılım Özelliği",
+        soru: "Bir hash fonksiyonunun anahtarları tablo üzerine dengeli (uniform) dağıtması neden önemlidir?",
+        kod: "",
+        siklar: ["Belli bölgelerde yığılmayı azaltıp erişim süresini korumak için", "Anahtarların alfabetik sırasını bozmak için", "Bellekteki boş alanları artırmak için", "Anahtar uzunluğunu sabitlemek için"],
+        dogruIndex: 0,
+        aciklama: "Dengeli dağılım anahtarların tek bir gözde kümelenmesini önleyerek ortalama erişim maliyetini düşük tutar."
+      },
+      {
+        id: "hf_s5",
+        etiket: "Katlama (Folding) Yöntemi",
+        soru: "Katlama (folding) hash yönteminde anahtar nasıl işlenir?",
+        kod: "",
+        siklar: ["Anahtar parçalara bölünüp parçalar toplanır ve tablo boyutuna göre mod alınır", "Anahtarın karekökü alınır", "Anahtar yalnızca ilk hanesine indirgenir", "Anahtar ters çevrilip dizide aranır"],
+        dogruIndex: 0,
+        aciklama: "Katlama yönteminde anahtar basamak gruplarına ayrılır, bu parçalar toplanır ve tablo boyutuna göre mod alınır."
+      },
+      {
+        id: "hf_s6",
+        etiket: "Hız Beklentisi",
+        soru: "Bir hash fonksiyonunun temel tasarım hedeflerinden biri hızdır; neden karmaşık döngülerden kaçınılır?",
+        kod: "",
+        siklar: ["Her ekleme ve arama işleminde indisi O(1) zaman civarında hızlı hesaplamak için", "Tablo boyutunu gizlemek için", "Anahtarı şifreleyip geri çözmek için", "Düğüm sayısını azaltmak için"],
+        dogruIndex: 0,
+        aciklama: "Hash fonksiyonu her erişimde çalıştığı için adresi kısa sürede hesaplamak temel hedeftir."
+      }
+    ];
+
+    const DINAMIK_SABLONLAR = [
+      () => {
+        const m = karistir([7, 10, 11, 13])[0];
+        const key = m * (Math.floor(Math.random() * 6) + 2) + (Math.floor(Math.random() * (m - 1)) + 1);
+        const sonuc = key % m;
+        return {
+          id: "hf_d1",
+          etiket: "Dinamik Mod Hesabı",
+          soru: `Tablo boyutu M = ${m} ve hash fonksiyonu h(k) = k % ${m} ise k = ${key} anahtarı hangi indise yerleşir?`,
+          kod: "",
+          siklar: [`${sonuc}`, `${(sonuc + 1) % m}`, `${(sonuc + 2) % m}`, `${m}`],
+          dogruIndex: 0,
+          aciklama: `${key} sayısının ${m} ile bölümünden kalan ${sonuc} olduğu için h(${key}) = ${sonuc} bulunur.`
+        };
+      },
+      () => {
+        const m = 10;
+        const a = Math.floor(Math.random() * 5) + 2;
+        const b = Math.floor(Math.random() * 5) + 2;
+        const c = Math.floor(Math.random() * 5) + 2;
+        const key = a * 100 + b * 10 + c;
+        const toplam = a + b + c;
+        const sonuc = toplam % m;
+        return {
+          id: "hf_d2",
+          etiket: "Dinamik Basamak Toplamı",
+          soru: `k = ${key} anahtarı için basamakları toplanıp 10 ile mod alınırsa (h(k) = (basamakToplami) % 10) sonuç kaç olur?`,
+          kod: "",
+          siklar: [`${sonuc}`, `${(sonuc + 3) % 10}`, `${toplam}`, `${(sonuc + 6) % 10}`],
+          dogruIndex: 0,
+          aciklama: `${a} + ${b} + ${c} = ${toplam} eder ve ${toplam} % 10 = ${sonuc} olarak hesaplanır.`
+        };
+      },
+      () => {
+        const m = karistir([8, 10, 12])[0];
+        const katsayi = karistir([2, 3, 5])[0];
+        const ek = Math.floor(Math.random() * 7) + 1;
+        const key = Math.floor(Math.random() * 15) + 4;
+        const sonuc = (katsayi * key + ek) % m;
+        return {
+          id: "hf_d3",
+          etiket: "Dinamik Formül Takibi",
+          soru: `h(k) = (${katsayi} * k + ${ek}) % ${m} hash fonksiyonu için k = ${key} değerinin üreteceği indis kaçtır?`,
+          kod: `int hash(int k, int m) {\n    return (${katsayi} * k + ${ek}) % m;\n}`,
+          siklar: [`${sonuc}`, `${(sonuc + 2) % m}`, `${(sonuc + 4) % m}`, `${katsayi * key + ek}`],
+          dogruIndex: 0,
+          aciklama: `Önce ${katsayi} * ${key} + ${ek} = ${katsayi * key + ek} hesaplanır, ardından % ${m} işlemiyle ${sonuc} bulunur.`
+        };
+      },
+      () => {
+        const m = karistir([7, 9, 11])[0];
+        const d1 = karistir([12, 19, 26, 33, 40])[0];
+        const d2 = d1 + m;
+        return {
+          id: "hf_d4",
+          etiket: "Dinamik Eşit Hash Değeri",
+          soru: `h(k) = k % ${m} fonksiyonu kullanıldığında hangi iki anahtar aynı indisi üretir?`,
+          kod: "",
+          siklar: [`${d1} ve ${d2}`, `${d1} ve ${d1 + 1}`, `${d2} ve ${d2 + 2}`, `${d1} ve ${d1 + 3}`],
+          dogruIndex: 0,
+          aciklama: `${d1} % ${m} = ${d1 % m} ve ${d2} % ${m} = ${d2 % m} olduğu için bu iki anahtar aynı indise düşer.`
+        };
+      },
+      () => {
+        const m = karistir([6, 8, 10])[0];
+        const k1 = Math.floor(Math.random() * 9) + 12;
+        const k2 = Math.floor(Math.random() * 9) + 22;
+        const h1 = k1 % m;
+        const h2 = k2 % m;
+        return {
+          id: "hf_d5",
+          etiket: "Dinamik İndis Karşılaştırma",
+          soru: `Tablo boyutu ${m} ve h(k) = k % ${m} iken k1 = ${k1} ile k2 = ${k2} anahtarlarının indisleri sırasıyla nedir?`,
+          kod: "",
+          siklar: [`${h1} ve ${h2}`, `${h2} ve ${h1}`, `${(h1 + 1) % m} ve ${h2}`, `${h1} ve ${(h2 + 1) % m}`],
+          dogruIndex: 0,
+          aciklama: `${k1} % ${m} = ${h1} ve ${k2} % ${m} = ${h2} olduğu için indisler sırasıyla ${h1} ve ${h2} olur.`
+        };
+      },
+      () => {
+        const m = karistir([10, 12, 16])[0];
+        const p1 = Math.floor(Math.random() * 20) + 10;
+        const p2 = Math.floor(Math.random() * 20) + 15;
+        const sonuc = (p1 + p2) % m;
+        return {
+          id: "hf_d6",
+          etiket: "Dinamik Katlama Toplamı",
+          soru: `Katlama (folding) ile iki parçası ${p1} ve ${p2} olarak ayrılan anahtarda (p1 + p2) % ${m} işlemi kaç verir?`,
+          kod: "",
+          siklar: [`${sonuc}`, `${p1 + p2}`, `${(sonuc + 3) % m}`, `${Math.abs(p1 - p2) % m}`],
+          dogruIndex: 0,
+          aciklama: `Parçaların toplamı ${p1} + ${p2} = ${p1 + p2} olup ${p1 + p2} % ${m} = ${sonuc} elde edilir.`
+        };
+      },
+      () => {
+        const m = karistir([8, 10, 14])[0];
+        const c1 = karistir(["A", "B", "C", "D"])[0];
+        const c2 = karistir(["E", "F", "G", "H"])[0];
+        const v1 = c1.charCodeAt(0);
+        const v2 = c2.charCodeAt(0);
+        const sonuc = (v1 + v2) % m;
+        return {
+          id: "hf_d7",
+          etiket: "Dinamik Karakter Kodu Hash",
+          soru: `ASCII değerleri '${c1}' = ${v1} ve '${c2}' = ${v2} olan iki karakter için h = (${v1} + ${v2}) % ${m} değeri kaçtır?`,
+          kod: "",
+          siklar: [`${sonuc}`, `${(sonuc + 2) % m}`, `${(sonuc + 5) % m}`, `${v1 + v2}`],
+          dogruIndex: 0,
+          aciklama: `${v1} + ${v2} = ${v1 + v2} toplamının ${m} ile modundan kalan değer ${sonuc} olur.`
+        };
+      },
+      () => {
+        const m = karistir([7, 9, 11])[0];
+        const kareKok = Math.floor(Math.random() * 4) + 5; // 5..8
+        const kare = kareKok * kareKok;
+        const sonuc = kare % m;
+        return {
+          id: "hf_d8",
+          etiket: "Dinamik Kare & Mod",
+          soru: `k = ${kareKok} için önce karesi alınıp (${kare}) sonra h = k² % ${m} uygulanırsa sonuç kaç olur?`,
+          kod: "",
+          siklar: [`${sonuc}`, `${(sonuc + 1) % m}`, `${(sonuc + 3) % m}`, `${kare}`],
+          dogruIndex: 0,
+          aciklama: `${kareKok}² = ${kare} değerinin ${m} ile bölümünden kalan ${sonuc} olarak bulunur.`
+        };
+      }
+    ];
+
+    let sonKullanilanIdler = new Set();
+    let sorular = [], idx = 0, dogru = 0, bitti = false;
+
+    const ilerlemeMetni = document.getElementById("ilerlemeMetni");
+    const puanMetni = document.getElementById("puanMetni");
+    const soruEtiketi = document.getElementById("soruEtiketi");
+    const soruMetni = document.getElementById("soruMetni");
+    const kodKutusu = document.getElementById("kodKutusu");
+    const siklarAlani = document.getElementById("siklarAlani");
+    const aciklamaKutusu = document.getElementById("aciklamaKutusu");
+    const sonrakiBtn = document.getElementById("sonrakiBtn");
+    const yeniSetBtn = document.getElementById("yeniSetBtn");
+
+    function baslat() {
+      const uygunSabit = SABIT_HAVUZ.filter((s) => !sonKullanilanIdler.has(s.id));
+      const sabitKaynak = uygunSabit.length >= 2 ? uygunSabit : SABIT_HAVUZ;
+      const seciliSabit = karistir(sabitKaynak).slice(0, 2);
+
+      const uygunDinamik = DINAMIK_SABLONLAR.filter((fn) => !sonKullanilanIdler.has(fn().id));
+      const dinamikKaynak = uygunDinamik.length >= 4 ? uygunDinamik : DINAMIK_SABLONLAR;
+      const seciliDinamik = karistir(dinamikKaynak).slice(0, 4).map((fn) => fn());
+
+      const yeniListe = karistir([...seciliSabit, ...seciliDinamik]).map(sikliSoruHazirla);
+
+      if (sonKullanilanIdler.size > 8) sonKullanilanIdler.clear();
+      yeniListe.forEach((s) => sonKullanilanIdler.add(s.id));
+
+      sorular = yeniListe;
+      idx = 0; dogru = 0;
+      soruCiz();
+    }
+
+    function soruCiz() {
+      bitti = false; sonrakiBtn.disabled = true;
+      aciklamaKutusu.className = "aciklama-kutu"; aciklamaKutusu.textContent = "";
+      if (idx >= sorular.length) {
+        ilerlemeMetni.textContent = `Tamamlandı (${sorular.length} / ${sorular.length})`;
+        puanMetni.textContent = `Doğru: ${dogru} / ${sorular.length}`;
+        soruEtiketi.textContent = "Sonuç";
+        soruMetni.textContent = `Test bitti! ${sorular.length} sorudan ${dogru} doğru yaptın.`;
+        kodKutusu.style.display = "none"; siklarAlani.innerHTML = ""; sonrakiBtn.style.display = "none";
+        return;
+      }
+      sonrakiBtn.style.display = "inline-block";
+      sonrakiBtn.textContent = idx === sorular.length - 1 ? "Testi Bitir" : "Sonraki Soru →";
+      const s = sorular[idx];
+      ilerlemeMetni.textContent = `Soru ${idx + 1} / ${sorular.length}`;
+      puanMetni.textContent = `Doğru: ${dogru}`;
+      soruEtiketi.textContent = s.etiket;
+      soruMetni.textContent = s.soru;
+      if (s.kod) { kodKutusu.style.display = "block"; kodKutusu.textContent = s.kod; }
+      else { kodKutusu.style.display = "none"; }
+      siklarAlani.innerHTML = "";
+      s.siklar.forEach((m, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button"; btn.className = "sik-btn";
+        btn.textContent = `${String.fromCharCode(65 + i)}) ${m}`;
+        btn.onclick = () => sec(i, btn);
+        siklarAlani.appendChild(btn);
+      });
+    }
+
+    function sec(secIdx, btn) {
+      if (bitti) return; bitti = true;
+      const s = sorular[idx];
+      const btns = siklarAlani.querySelectorAll(".sik-btn");
+      btns.forEach((b) => (b.disabled = true));
+      if (secIdx === s.dogruIndex) {
+        dogru++; btn.classList.add("dogru");
+        puanMetni.textContent = `Doğru: ${dogru}`;
+        aciklamaKutusu.className = "aciklama-kutu dogru-aciklama";
+        aciklamaKutusu.textContent = `Doğru! ${s.aciklama}`;
+      } else {
+        btn.classList.add("yanlis");
+        btns[s.dogruIndex].classList.add("dogru");
+        aciklamaKutusu.className = "aciklama-kutu yanlis-aciklama";
+        aciklamaKutusu.textContent = s.aciklama;
+      }
+      sonrakiBtn.disabled = false;
+    }
+
+    sonrakiBtn.onclick = () => { idx++; soruCiz(); };
+    yeniSetBtn.onclick = baslat;
+    baslat();
+  </script>
+</body>
+</html>

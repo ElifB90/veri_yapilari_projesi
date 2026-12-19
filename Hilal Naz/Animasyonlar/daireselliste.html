@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dairesel Bağlı Liste — Çembersel &amp; Doğrusal Görünüm</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc;
+      --bg-kart: #ffffff;
+      --bg-sahne: #f8fafc;
+      --metin-ana: #0f172a;
+      --metin-ikincil: #475569;
+      --kenarlik: #e2e8f0;
+      --kesikli-kenar: #cbd5e1;
+
+      --btn-basa: #16a34a;
+      --btn-sona: #2563eb;
+      --btn-sil: #dc2626;
+      --btn-sifirla: #475569;
+      --btn-geri: #334155;
+      --btn-gorunum: #7c3aed;
+
+      --rozet-bg: #e2e8f0;
+      --vurgu-eklendi: #22c55e;
+
+      --kod-bg: #0f172a;
+      --kod-metin: #e2e8f0;
+      --kod-satir-aktif: rgba(245, 158, 11, 0.28);
+      --kod-satir-vurgulu-metin: #fef08a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg-sayfa);
+      color: var(--metin-ana);
+      padding: 24px;
+    }
+
+    .ust-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ust-bar h2 { margin: 0; }
+    .geri-link {
+      text-decoration: none;
+      background: var(--btn-geri);
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 7px 12px;
+      border-radius: 6px;
+    }
+
+    .ozet-kutu {
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--metin-ikincil);
+    }
+    .ozet-kutu strong { color: var(--metin-ana); }
+
+    .kontroller {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid var(--kesikli-kenar);
+      border-radius: 6px;
+      width: 125px;
+      font-size: 13px;
+    }
+    button.btn {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+      font-size: 12.5px;
+    }
+    #basaEkleBtn { background: var(--btn-basa); }
+    #sonaEkleBtn { background: var(--btn-sona); }
+    #bastanSilBtn { background: var(--btn-sil); }
+    #sifirlaBtn { background: var(--btn-sifirla); }
+
+    .gorunum-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .gorunum-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--kesikli-kenar);
+      background: var(--bg-kart);
+      color: var(--metin-ana);
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .gorunum-btn.aktif {
+      background: var(--btn-gorunum);
+      color: #fff;
+      border-color: var(--btn-gorunum);
+    }
+
+    .durum-cubugu {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .rozet {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--rozet-bg);
+    }
+
+    .adim-kutusu {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-weight: bold;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+    }
+
+    .calisma-alani {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .calisma-alani { grid-template-columns: 1fr; }
+    }
+
+    .sahne-cerceve {
+      padding: 20px;
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 10px;
+    }
+
+    /* Doğrusal / Dizi Görünümü */
+    .dizi-sahnesi {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 260px;
+      padding: 16px;
+      background: var(--bg-sahne);
+      border: 2px dashed var(--kesikli-kenar);
+      border-radius: 8px;
+    }
+    .dugum-kutu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background: var(--bg-kart);
+      padding: 8px 12px;
+      min-width: 82px;
+    }
+    .dugum-kutu.eklendi {
+      border-color: var(--vurgu-eklendi);
+      background: #f0fdf4;
+    }
+    .dugum-etiket {
+      font-size: 10px;
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 2px;
+    }
+    .dugum-veri {
+      font-size: 15px;
+      font-weight: bold;
+    }
+    .dugum-bag {
+      font-size: 10px;
+      color: var(--metin-ikincil);
+      margin-top: 3px;
+    }
+    .ok-kutu {
+      font-weight: bold;
+      color: var(--metin-ikincil);
+      font-size: 13px;
+    }
+
+    /* Çembersel / Halka Görünümü */
+    .cember-sahnesi {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--bg-sahne);
+      border: 2px dashed var(--kesikli-kenar);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .halka-cember {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      border: 2px solid #cbd5e1;
+      border-radius: 50%;
+    }
+    .halka-dugum {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      min-width: 62px;
+      padding: 6px 9px;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      background: var(--bg-kart);
+      text-align: center;
+      font-weight: bold;
+      font-size: 13px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+    .halka-dugum.eklendi {
+      border-color: var(--vurgu-eklendi);
+      background: #f0fdf4;
+    }
+    .halka-dugum small {
+      display: block;
+      font-size: 9.5px;
+      color: #2563eb;
+    }
+    .halka-merkez-not {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--metin-ikincil);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .bos-mesaj {
+      margin: auto;
+      font-size: 13px;
+      color: #94a3b8;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .java-panel {
+      background: var(--kod-bg);
+      color: var(--kod-metin);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid #1e293b;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      position: sticky;
+      top: 18px;
+    }
+    .java-ust {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .java-etiket {
+      background: var(--btn-sil);
+      color: #fff;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .kod-satir {
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+    .kod-satir.aktif-satir {
+      background: var(--kod-satir-aktif);
+      border-left: 3px solid #f59e0b;
+      color: var(--kod-satir-vurgulu-metin);
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="ust-bar">
+    <h2>Dairesel Bağlı Liste — Animasyon &amp; Java Kodu</h2>
+    <a class="geri-link" href="index.html">← Ana Menü</a>
+  </div>
+
+  <div class="ozet-kutu">
+    <div><strong>Konu:</strong> Son düğümün <code>next</code> işaretçisi <code>null</code> yerine tekrar ilk düğüme (<code>head</code>) bağlanarak kapalı bir halka oluşturur.</div>
+    <div><strong>Gerçek Hayat Örneği:</strong> Bir oynatma listesinde "tekrarla" açıkken son şarkı bittiğinde listenin yeniden ilk şarkıya dönmesi.</div>
+  </div>
+
+  <div class="kontroller">
+    <input id="veriInput" type="text" placeholder="Değer gir" />
+    <button id="basaEkleBtn" class="btn" type="button">Başa Ekle</button>
+    <button id="sonaEkleBtn" class="btn" type="button">Sona Ekle</button>
+    <button id="bastanSilBtn" class="btn" type="button">Baştan Sil</button>
+    <button id="sifirlaBtn" class="btn" type="button">Sıfırla</button>
+  </div>
+
+  <div class="gorunum-bar">
+    <button id="btn-cember" class="gorunum-btn aktif" type="button" onclick="gorunumSec('cember')">Çembersel Görünüm</button>
+    <button id="btn-dizi" class="gorunum-btn" type="button" onclick="gorunumSec('dizi')">Dizi / Doğrusal Görünüm</button>
+  </div>
+
+  <div class="durum-cubugu">
+    <span id="headRozet" class="rozet">head = null</span>
+    <span id="sonBagRozet" class="rozet">son.next = null</span>
+    <span id="boyutRozet" class="rozet">boyut = 0</span>
+  </div>
+
+  <div id="adimKutusu" class="adim-kutusu">
+    Çembersel veya Dizi görünümü arasında geçiş yapıp eleman ekleyerek halka bağlantısını izle.
+  </div>
+
+  <div class="calisma-alani">
+    <div class="sahne-cerceve">
+      <div id="sahneAlani"></div>
+    </div>
+
+    <aside class="java-panel">
+      <div class="java-ust">
+        <span>Java: DaireselListe</span>
+        <span class="java-etiket">JAVA</span>
+      </div>
+      <div id="javaKodAlani"></div>
+    </aside>
+  </div>
+
+  <script>
+    const JAVA_KODU = [
+      "class Dugum { int veri; Dugum next; }",
+      "Dugum head = null;",
+      "void sonaEkle(int x) {",
+      "    Dugum yeni = new Dugum(x);",
+      "    if (head == null) { head = yeni; yeni.next = head; return; }",
+      "    Dugum cur = head;",
+      "    while (cur.next != head) cur = cur.next;",
+      "    cur.next = yeni; yeni.next = head;",
+      "}",
+      "void basaEkle(int x) {",
+      "    sonaEkle(x); head = sonDugum;",
+      "}",
+      "void bastanSil() {",
+      "    if (head == null) return;",
+      "    if (head.next == head) { head = null; return; }",
+      "    // Son düğümün next'i yeni head'e bağlanır",
+      "}"
+    ];
+
+    let liste = [];
+    let gorunum = "cember";
+    let vurguluIdx = -1;
+
+    const veriInput = document.getElementById("veriInput");
+    const basaEkleBtn = document.getElementById("basaEkleBtn");
+    const sonaEkleBtn = document.getElementById("sonaEkleBtn");
+    const bastanSilBtn = document.getElementById("bastanSilBtn");
+    const sifirlaBtn = document.getElementById("sifirlaBtn");
+
+    const headRozet = document.getElementById("headRozet");
+    const sonBagRozet = document.getElementById("sonBagRozet");
+    const boyutRozet = document.getElementById("boyutRozet");
+    const adimKutusu = document.getElementById("adimKutusu");
+    const sahneAlani = document.getElementById("sahneAlani");
+    const javaKodAlani = document.getElementById("javaKodAlani");
+
+    function javaCiz(satir = -1) {
+      javaKodAlani.innerHTML = "";
+      JAVA_KODU.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "kod-satir" + (i === satir ? " aktif-satir" : "");
+        div.textContent = `${i + 1} | ${s}`;
+        javaKodAlani.appendChild(div);
+      });
+    }
+
+    function gorunumSec(yeniGorunum) {
+      gorunum = yeniGorunum;
+      document.getElementById("btn-cember").classList.toggle("aktif", gorunum === "cember");
+      document.getElementById("btn-dizi").classList.toggle("aktif", gorunum === "dizi");
+      ekraniCiz();
+    }
+
+    function ekraniCiz() {
+      headRozet.textContent = `head = ${liste.length ? liste[0] : "null"}`;
+      sonBagRozet.textContent = `son.next = ${liste.length ? liste[0] : "null"}`;
+      boyutRozet.textContent = `boyut = ${liste.length}`;
+      sahneAlani.innerHTML = "";
+
+      if (gorunum === "dizi") {
+        const div = document.createElement("div");
+        div.className = "dizi-sahnesi";
+        if (!liste.length) {
+          div.innerHTML = `<div class="bos-mesaj">Dairesel Liste Boş (head = null)</div>`;
+        } else {
+          liste.forEach((val, i) => {
+            const kutu = document.createElement("div");
+            kutu.className = "dugum-kutu" + (i === vurguluIdx ? " eklendi" : "");
+            const etiket = i === 0 ? "HEAD" : `Düğüm ${i}`;
+            const nextHedef = i < liste.length - 1 ? liste[i + 1] : liste[0];
+            kutu.innerHTML = `<div class="dugum-etiket">${etiket}</div><div class="dugum-veri">${val}</div><div class="dugum-bag">next → ${nextHedef}</div>`;
+            div.appendChild(kutu);
+
+            const ok = document.createElement("span");
+            ok.className = "ok-kutu";
+            ok.textContent = i < liste.length - 1 ? "→" : `↺ (${liste[0]})`;
+            div.appendChild(ok);
+          });
+        }
+        sahneAlani.appendChild(div);
+        return;
+      }
+
+      const cemberSahne = document.createElement("div");
+      cemberSahne.className = "cember-sahnesi";
+
+      if (!liste.length) {
+        cemberSahne.innerHTML = `<div class="bos-mesaj">Dairesel Liste Boş (head = null)<br/>Son düğümün next'i head'e bağlanır.</div>`;
+        sahneAlani.appendChild(cemberSahne);
+        return;
+      }
+
+      const halka = document.createElement("div");
+      halka.className = "halka-cember";
+
+      const merkez = document.createElement("div");
+      merkez.className = "halka-merkez-not";
+      merkez.innerHTML = `HALKA<br/>son → ${liste[0]}`;
+      halka.appendChild(merkez);
+
+      const yaricap = 108;
+      const merkezX = 110;
+      const merkezY = 110;
+
+      liste.forEach((val, i) => {
+        const aci = (2 * Math.PI * i) / liste.length - Math.PI / 2;
+        const x = merkezX + yaricap * Math.cos(aci);
+        const y = merkezY + yaricap * Math.sin(aci);
+
+        const dugum = document.createElement("div");
+        dugum.className = "halka-dugum" + (i === vurguluIdx ? " eklendi" : "");
+        dugum.style.left = `${x}px`;
+        dugum.style.top = `${y}px`;
+        dugum.innerHTML = `<small>${i === 0 ? "HEAD" : `[${i}]`}</small><span>${val}</span>`;
+        halka.appendChild(dugum);
+      });
+
+      cemberSahne.appendChild(halka);
+      sahneAlani.appendChild(cemberSahne);
+    }
+
+    function degerAl() {
+      const v = veriInput.value.trim();
+      if (!v) {
+        adimKutusu.textContent = "Lütfen bir değer gir.";
+        return null;
+      }
+      veriInput.value = "";
+      veriInput.focus();
+      return v;
+    }
+
+    basaEkleBtn.addEventListener("click", () => {
+      const v = degerAl();
+      if (!v) return;
+      liste.unshift(v);
+      vurguluIdx = 0;
+      javaCiz(10);
+      adimKutusu.textContent = `"${v}" başa eklendi; head güncellendi ve halka "${v}" üzerinden devam ediyor.`;
+      ekraniCiz();
+    });
+
+    sonaEkleBtn.addEventListener("click", () => {
+      const v = degerAl();
+      if (!v) return;
+      liste.push(v);
+      vurguluIdx = liste.length - 1;
+      javaCiz(7);
+      adimKutusu.textContent = `"${v}" sona eklendi; next bağlantısı tekrar head (${liste[0]}) düğümüne döndü.`;
+      ekraniCiz();
+    });
+
+    bastanSilBtn.addEventListener("click", () => {
+      if (!liste.length) {
+        adimKutusu.textContent = "Liste zaten boş.";
+        return;
+      }
+      const silinen = liste.shift();
+      vurguluIdx = -1;
+      javaCiz(15);
+      adimKutusu.textContent = `Baştaki "${silinen}" düğümü silindi; dairesel bağlantı korundu.`;
+      ekraniCiz();
+    });
+
+    sifirlaBtn.addEventListener("click", () => {
+      liste = [];
+      vurguluIdx = -1;
+      javaCiz(-1);
+      adimKutusu.textContent = "Dairesel liste sıfırlandı.";
+      ekraniCiz();
+    });
+
+    javaCiz(1);
+    ekraniCiz();
+  </script>
+</body>
+</html>
