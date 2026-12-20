@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ağaç Geçişleri (Traversal) — Animasyon &amp; Java Kodu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font, "Segoe UI", Tahoma, sans-serif);
+    }
+
+    body {
+      background-color: var(--x-bg-eef1f5,#eef1f5);
+      color: var(--x-text-111827,#111827);
+      padding: 18px 24px;
+    }
+
+    /* Üst Başlık ve Ana Menü Butonu */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--x-text-111827,#111827);
+    }
+
+    .btn-home {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover {
+      background-color: #1f2937;
+    }
+
+    /* Geçiş Türü ve Mod Sekmeleri */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-1e293b,#1e293b);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: #4f46e5;
+      color: #4f46e5;
+    }
+
+    .tab-btn.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .tab-btn.tool-tab {
+      border-color: var(--x-border-93c5fd,#93c5fd);
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      background-color: var(--x-bg-eff6ff,#eff6ff);
+    }
+
+    .tab-btn.tool-tab:hover {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      border-color: var(--x-border-2563eb,#2563eb);
+    }
+
+    .tab-btn.tool-tab.active {
+      background-color: var(--x-bg-1e3a8a,#1e3a8a);
+      color: #ffffff;
+      border-color: var(--x-border-1e3a8a,#1e3a8a);
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    /* Açıklama Şeridi */
+    .info-banner {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    /* Kontrol Çubuğu */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--x-text-1e293b,#1e293b);
+    }
+
+    select, input[type="text"] {
+      padding: 6px 10px;
+      border: 1px solid var(--x-border-94a3b8,#94a3b8);
+      border-radius: 6px;
+      font-size: 13px;
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-0f172a,#0f172a);
+      outline: none;
+    }
+
+    input[type="text"] {
+      width: 84px;
+    }
+
+    select:focus, input[type="text"]:focus {
+      border-color: var(--x-border-16a34a,#16a34a);
+    }
+
+    .btn {
+      border: none;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(0.93);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-play  { background-color: #16a34a; }
+    .btn-step  { background-color: var(--x-bg-2563eb,#2563eb); }
+    .btn-del   { background-color: #dc2626; }
+    .btn-reset { background-color: var(--x-bg-64748b,#64748b); }
+
+    .output-pill {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+    }
+
+    .output-pill span {
+      color: var(--x-text-15803d,#15803d);
+      letter-spacing: 1px;
+    }
+
+    /* Mavi / Lacivert Bilgilendirme Satırı (İşlem Boyunca Kalıcı Adımlar) */
+    .status-bar {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      border: 1px solid var(--x-border-93c5fd,#93c5fd);
+      border-left: 4px solid var(--x-border-1e3a8a,#1e3a8a);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      margin-bottom: 14px;
+      min-height: 40px;
+      max-height: 128px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .status-step-item {
+      line-height: 1.38;
+    }
+
+    .status-step-item.latest {
+      color: #172554;
+    }
+
+    .status-step-item.older {
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    /* Ana 2 Sütunlu Alan */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sol Görselleştirme Alanı */
+    .visual-card {
+      background-color: var(--x-bg-dde3ea,#dde3ea);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .sub-box {
+      background-color: var(--x-bg-e7ecf2,#e7ecf2);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--x-text-334155,#334155);
+      margin-bottom: 8px;
+    }
+
+    .scroll-canvas {
+      max-height: 295px;
+      overflow: auto;
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+    }
+
+    svg {
+      display: block;
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+    }
+
+    .app-note {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--x-text-1e293b,#1e293b);
+      line-height: 1.45;
+    }
+
+    /* 4 Geçiş Karşılaştırma Kartları */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-card {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-left: 4px solid #4f46e5;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    .compare-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      margin-bottom: 4px;
+    }
+
+    .compare-card-seq {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--x-text-15803d,#15803d);
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+
+    .compare-card-rule {
+      font-size: 11.5px;
+      color: var(--x-text-475569,#475569);
+    }
+
+    /* Sağ Panel: Java Kod Kutusu */
+    .code-card {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .code-title {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .badge-java {
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .code-lines {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.62;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 8px;
+      border-radius: 4px;
+      white-space: pre;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .line-num {
+      color: #64748b;
+      width: 32px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active {
+      background-color: rgba(249, 115, 22, 0.28);
+      border-left: 3px solid #f97316;
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .code-line.active .line-num {
+      color: #fb923c;
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+
+  <!-- Başlık -->
+  <div class="top-bar">
+    <h1>İkili Ağaçlar Üzerindeki Geçiş İşlemleri — Animasyon &amp; Java Kodu</h1>
+    <a href="../index.html" class="btn-home" target="_top">← Ana Menü</a>
+  </div>
+
+  <!-- Geçiş Türleri + 2 Özel Mod Butonu -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-mode="preorder" onclick="switchMode('preorder')">
+      Preorder (Önce Kök)
+    </button>
+    <button class="tab-btn" data-mode="inorder" onclick="switchMode('inorder')">
+      Inorder (Ortada Kök)
+    </button>
+    <button class="tab-btn" data-mode="postorder" onclick="switchMode('postorder')">
+      Postorder (Sonra Kök)
+    </button>
+    <button class="tab-btn" data-mode="levelorder" onclick="switchMode('levelorder')">
+      Level Order (Genişliğine)
+    </button>
+    <button class="tab-btn tool-tab" data-mode="builder" onclick="switchMode('builder')">
+      Kendi Ağacını Kur / Düzenle
+    </button>
+    <button class="tab-btn tool-tab" data-mode="compare" onclick="switchMode('compare')">
+      4 Geçişi Tek Yerde Kıyasla
+    </button>
+  </div>
+
+  <!-- Açıklama -->
+  <div class="info-banner" id="infoBanner"></div>
+
+  <!-- Kontroller (Moda göre dinamik güncellenir) -->
+  <div class="controls-bar" id="controlsBar"></div>
+
+  <!-- Mavi / Lacivert Bilgilendirme Satırı -->
+  <div class="status-bar" id="statusBar"></div>
+
+  <!-- Ana İçerik -->
+  <div class="main-grid">
+
+    <!-- Sol Görselleştirme Alanı -->
+    <div class="visual-card">
+      <div class="sub-box">
+        <div class="sub-title" id="diagramTitle">İkili Ağaç Üzerinde Dolaşma Görünümü</div>
+        <div class="scroll-canvas">
+          <svg id="treeSvg" width="660" height="250"></svg>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title" id="bottomBoxTitle">Kural &amp; Uygulama Alanı</div>
+        <div id="bottomBoxContent"></div>
+      </div>
+    </div>
+
+    <!-- Sağ Java Kod Alanı -->
+    <div class="code-card">
+      <div class="code-header">
+        <span class="code-title" id="codeTitle">Java: OnceKok</span>
+        <span class="badge-java">JAVA</span>
+      </div>
+      <div class="code-lines" id="codeLines"></div>
+    </div>
+
+  </div>
+
+  <script>
+    class BinaryNode {
+      constructor(id) {
+        this.id = id;
+        this.left = null;
+        this.right = null;
+      }
+    }
+
+    const TRAVERSAL_DATA = {
+      preorder: {
+        banner: "<strong>Preorder Geçişi (Önce Kök):</strong> Bir düğüm onun neslinden önce ziyaret edilir. Sıra: <strong>Köke uğra (visit) → Sol alt ağacı dolaş → Sağ alt ağacı dolaş</strong>.",
+        codeTitle: "Java: OnceKok(IkiliAgacDugumu kok)",
+        code: [
+          "void OnceKok(IkiliAgacDugumu kok) {",
+          "    if (kok == null) return;",
+          "    System.out.print(kok.veri + \" \");",
+          "    OnceKok(kok.sol);",
+          "    OnceKok(kok.sag);",
+          "}"
+        ],
+        visitLine: 3
+      },
+
+      inorder: {
+        banner: "<strong>Inorder Geçişi (Ortada Kök):</strong> Bir düğüm sol alt ağaçtan sonra ve sağ alt ağaçtan önce ziyaret edilir. Sıra: <strong>Sol alt ağacı dolaş → Köke uğra (visit) → Sağ alt ağacı dolaş</strong>.",
+        codeTitle: "Java: OrtadaKok(IkiliAgacDugumu kok)",
+        code: [
+          "void OrtadaKok(IkiliAgacDugumu kok) {",
+          "    if (kok == null) return;",
+          "    OrtadaKok(kok.sol);",
+          "    System.out.print(kok.veri + \" \");",
+          "    OrtadaKok(kok.sag);",
+          "}"
+        ],
+        visitLine: 4
+      },
+
+      postorder: {
+        banner: "<strong>Postorder Geçişi (Sonra Kök):</strong> Bir düğüm onun neslinden sonra ziyaret edilir. Sıra: <strong>Sol alt ağacı dolaş → Sağ alt ağacı dolaş → Köke uğra (visit)</strong>.",
+        codeTitle: "Java: SonraKok(IkiliAgacDugumu kok)",
+        code: [
+          "void SonraKok(IkiliAgacDugumu kok) {",
+          "    if (kok == null) return;",
+          "    SonraKok(kok.sol);",
+          "    SonraKok(kok.sag);",
+          "    System.out.print(kok.veri + \" \");",
+          "}"
+        ],
+        visitLine: 5
+      },
+
+      levelorder: {
+        banner: "<strong>Level Order Geçişi (Genişliğine Dolaşma):</strong> Düğümler seviye seviye, üstten alta ve her seviyede <strong>soldan sağa</strong> doğru ziyaret edilir.",
+        codeTitle: "Java: LevelOrder(IkiliAgacDugumu kok)",
+        code: [
+          "void LevelOrder(IkiliAgacDugumu kok) {",
+          "    if (kok == null) return;",
+          "    Kuyruk<IkiliAgacDugumu> q = new Kuyruk<>();",
+          "    q.ekle(kok);",
+          "    while (!q.bosMu()) {",
+          "        IkiliAgacDugumu d = q.cikar();",
+          "        System.out.print(d.veri + \" \");",
+          "        if (d.sol != null) q.ekle(d.sol);",
+          "        if (d.sag != null) q.ekle(d.sag);",
+          "    }",
+          "}"
+        ],
+        visitLine: 7
+      },
+
+      builder: {
+        banner: "<strong>Kendi Ağacını Kur / Düzenle:</strong> İkili ağacına istediğin düğümü sol veya sağ çocuk olarak ekleyebilir, istemediğin düğümü silebilir ve kurduğun ağacı tüm geçiş modlarında test edebilirsin.",
+        codeTitle: "Java: IkiliAgacDugumu & Baglama",
+        code: [
+          "class IkiliAgacDugumu {",
+          "    String veri;",
+          "    IkiliAgacDugumu sol, sag;",
+          "    IkiliAgacDugumu(String veri) { this.veri = veri; }",
+          "}",
+          "",
+          "void solEkle(IkiliAgacDugumu ata, String veri) {",
+          "    ata.sol = new IkiliAgacDugumu(veri);",
+          "}",
+          "",
+          "void sagEkle(IkiliAgacDugumu ata, String veri) {",
+          "    ata.sag = new IkiliAgacDugumu(veri);",
+          "}"
+        ],
+        visitLine: -1
+      },
+
+      compare: {
+        banner: "<strong>4 Geçişi Tek Yerde Kıyasla:</strong> Mevcut ikili ağacın <strong>Preorder</strong>, <strong>Inorder</strong>, <strong>Postorder</strong> ve <strong>Level Order</strong> çıktılarını aynı anda karşılaştırarak sınav sorularında geçiş ilişkisini kolayca yakala.",
+        codeTitle: "Java: TumGecisMetotlari",
+        code: [
+          "void OnceKok(IkiliAgacDugumu k) {",
+          "    if (k == null) return;",
+          "    System.out.print(k.veri + \" \");",
+          "    OnceKok(k.sol); OnceKok(k.sag);",
+          "}",
+          "void OrtadaKok(IkiliAgacDugumu k) {",
+          "    if (k == null) return;",
+          "    OrtadaKok(k.sol);",
+          "    System.out.print(k.veri + \" \");",
+          "    OrtadaKok(k.sag);",
+          "}",
+          "void SonraKok(IkiliAgacDugumu k) {",
+          "    if (k == null) return;",
+          "    SonraKok(k.sol); SonraKok(k.sag);",
+          "    System.out.print(k.veri + \" \");",
+          "}"
+        ],
+        visitLine: -1
+      }
+    };
+
+    let root = null;
+    let currentMode = "preorder";
+    let stepIndex = -1;
+    let visitedSet = new Set();
+    let activeNodeId = null;
+    let isPlaying = false;
+    let playTimer = null;
+    let currentStepsLog = [];
+
+    function createSlideSampleTree() {
+      const A = new BinaryNode("A");
+      const B = new BinaryNode("B");
+      const C = new BinaryNode("C");
+      const D = new BinaryNode("D");
+      const E = new BinaryNode("E");
+      const F = new BinaryNode("F");
+      const G = new BinaryNode("G");
+      const H = new BinaryNode("H");
+      const I = new BinaryNode("I");
+
+      A.left = B;
+      A.right = C;
+      B.left = D;
+      D.left = G;
+      C.left = E;
+      C.right = F;
+      E.left = H;
+      E.right = I;
+
+      return A;
+    }
+
+    function startLog(title) {
+      currentStepsLog = [`[${title}]`];
+      renderLog();
+    }
+
+    function addLog(msg) {
+      currentStepsLog.push(`• ${msg}`);
+      renderLog();
+    }
+
+    function renderLog() {
+      const bar = document.getElementById("statusBar");
+      bar.innerHTML = currentStepsLog
+        .map((item, idx) => {
+          const cls = idx === currentStepsLog.length - 1 ? "latest" : "older";
+          return `<div class="status-step-item ${cls}">${item}</div>`;
+        })
+        .join("");
+      bar.scrollTop = bar.scrollHeight;
+    }
+
+    function renderCode(activeLine = -1) {
+      const data = TRAVERSAL_DATA[currentMode];
+      const container = document.getElementById("codeLines");
+      container.innerHTML = data.code
+        .map((line, idx) => {
+          const lineNo = idx + 1;
+          const activeClass = lineNo === activeLine ? "active" : "";
+          const safe = line.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<div class="code-line ${activeClass}"><span class="line-num">${lineNo} |</span><span>${safe || " "}</span></div>`;
+        })
+        .join("");
+    }
+
+    function collectNodes(node, arr = []) {
+      if (!node) return arr;
+      arr.push(node);
+      collectNodes(node.left, arr);
+      collectNodes(node.right, arr);
+      return arr;
+    }
+
+    function findNode(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      return findNode(node.left, id) || findNode(node.right, id);
+    }
+
+    function computeSequence(mode, node = root) {
+      if (!node) return [];
+      if (mode === "preorder") {
+        return [node.id, ...computeSequence("preorder", node.left), ...computeSequence("preorder", node.right)];
+      }
+      if (mode === "inorder") {
+        return [...computeSequence("inorder", node.left), node.id, ...computeSequence("inorder", node.right)];
+      }
+      if (mode === "postorder") {
+        return [...computeSequence("postorder", node.left), ...computeSequence("postorder", node.right), node.id];
+      }
+      if (mode === "levelorder") {
+        const res = [];
+        const q = [node];
+        while (q.length > 0) {
+          const curr = q.shift();
+          res.push(curr.id);
+          if (curr.left) q.push(curr.left);
+          if (curr.right) q.push(curr.right);
+        }
+        return res;
+      }
+      return [];
+    }
+
+    function renderTree() {
+      const svg = document.getElementById("treeSvg");
+      svg.innerHTML = "";
+      if (!root) return;
+
+      function leafSpan(node) {
+        if (!node) return 1;
+        if (!node.left && !node.right) return 1;
+        return leafSpan(node.left) + leafSpan(node.right);
+      }
+
+      function maxDepth(node, d = 0) {
+        if (!node) return d;
+        return Math.max(maxDepth(node.left, d + 1), maxDepth(node.right, d + 1));
+      }
+
+      const totalSpan = Math.max(1, leafSpan(root));
+      const depthCount = Math.max(1, maxDepth(root));
+      const width = Math.max(660, totalSpan * 92 + 48);
+      const height = Math.max(250, 56 + depthCount * 66);
+
+      svg.setAttribute("width", width);
+      svg.setAttribute("height", height);
+
+      const pos = new Map();
+      function place(node, x0, x1, depth) {
+        if (!node) return;
+        const x = (x0 + x1) / 2;
+        const y = 38 + depth * 64;
+        pos.set(node.id, { x, y, node });
+
+        const lSpan = node.left ? leafSpan(node.left) : 0;
+        const rSpan = node.right ? leafSpan(node.right) : 0;
+        const sum = Math.max(1, lSpan + rSpan);
+
+        if (node.left) {
+          const mid = x0 + ((x1 - x0) * lSpan) / sum;
+          place(node.left, x0, mid, depth + 1);
+        }
+        if (node.right) {
+          const mid = x0 + ((x1 - x0) * lSpan) / sum;
+          place(node.right, mid, x1, depth + 1);
+        }
+      }
+
+      place(root, 24, width - 24, 0);
+
+      // Kenarlar
+      pos.forEach(({ x, y, node }) => {
+        [node.left, node.right].forEach(ch => {
+          if (!ch || !pos.has(ch.id)) return;
+          const target = pos.get(ch.id);
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("y1", y);
+          line.setAttribute("x2", target.x);
+          line.setAttribute("y2", target.y);
+          line.setAttribute("stroke", "#475569");
+          line.setAttribute("stroke-width", "1.7");
+          svg.appendChild(line);
+        });
+      });
+
+      // Düğümler
+      pos.forEach(({ x, y, node }) => {
+        let fill = "#ffffff";
+        let stroke = "#334155";
+        let textCol = "#0f172a";
+
+        if (node.id === activeNodeId) {
+          fill = "#f97316";
+          stroke = "#c2410c";
+          textCol = "#ffffff";
+        } else if (visitedSet.has(node.id)) {
+          fill = "#dcfce7";
+          stroke = "#16a34a";
+          textCol = "#15803d";
+        }
+
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", x);
+        circle.setAttribute("cy", y);
+        circle.setAttribute("r", 18);
+        circle.setAttribute("fill", fill);
+        circle.setAttribute("stroke", stroke);
+        circle.setAttribute("stroke-width", "2");
+        svg.appendChild(circle);
+
+        const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        text.setAttribute("x", x);
+        text.setAttribute("y", y + 5);
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("font-size", "13");
+        text.setAttribute("font-weight", "700");
+        text.setAttribute("fill", textCol);
+        text.textContent = node.id;
+        svg.appendChild(text);
+      });
+    }
+
+    function stopAutoPlay() {
+      isPlaying = false;
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+      const playBtn = document.getElementById("btnPlay");
+      if (playBtn) playBtn.textContent = "Oynat";
+    }
+
+    function renderBottomBox() {
+      const titleEl = document.getElementById("bottomBoxTitle");
+      const contentEl = document.getElementById("bottomBoxContent");
+
+      if (currentMode === "compare") {
+        titleEl.textContent = "4 Geçiş Sonucunun Yan Yana Karşılaştırması";
+        const pre = computeSequence("preorder").join(" ");
+        const inn = computeSequence("inorder").join(" ");
+        const post = computeSequence("postorder").join(" ");
+        const lvl = computeSequence("levelorder").join(" ");
+
+        contentEl.innerHTML = `
+          <div class="compare-grid">
+            <div class="compare-card">
+              <div class="compare-card-title">1. Preorder (Önce Kök)</div>
+              <div class="compare-card-seq">${pre || "-"}</div>
+              <div class="compare-card-rule">Kök → Sol → Sağ (İlk eleman daima köktür)</div>
+            </div>
+            <div class="compare-card">
+              <div class="compare-card-title">2. Inorder (Ortada Kök)</div>
+              <div class="compare-card-seq">${inn || "-"}</div>
+              <div class="compare-card-rule">Sol → Kök → Sağ (Kökün solu ve sağı ayrılır)</div>
+            </div>
+            <div class="compare-card">
+              <div class="compare-card-title">3. Postorder (Sonra Kök)</div>
+              <div class="compare-card-seq">${post || "-"}</div>
+              <div class="compare-card-rule">Sol → Sağ → Kök (Son eleman daima köktür)</div>
+            </div>
+            <div class="compare-card">
+              <div class="compare-card-title">4. Level Order (Genişliğine)</div>
+              <div class="compare-card-seq">${lvl || "-"}</div>
+              <div class="compare-card-rule">Seviye seviye, soldan sağa dolaşma</div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentMode === "builder") {
+        titleEl.textContent = "Düzenleme İpucu & Sınav Pratiği";
+        contentEl.innerHTML = `
+          <div class="app-note">
+            <strong>İpucu:</strong> Hocanın verdiği bir ağaç yapısını burada kurduktan sonra üstteki <strong>Preorder</strong>, <strong>Inorder</strong>, <strong>Postorder</strong> veya <strong>4 Geçişi Tek Yerde Kıyasla</strong> sekmelerine geçerek kendi sonucunla sağlamasını yapabilirsin.
+          </div>
+        `;
+        return;
+      }
+
+      titleEl.textContent = "Kural & Uygulama Alanı";
+      const seqText = computeSequence(currentMode).join(" ");
+      const notesMap = {
+        preorder: `<strong>Uygulama Alanı:</strong> Yapılandırılmış bir belgenin yazdırılması ve ağaç kopyalama işlemlerinde kullanılır. Mevcut ağaçta sıra: <strong>${seqText}</strong>.`,
+        inorder: `<strong>Uygulama Alanı:</strong> İkili ağaç çizmek (x(v) = inorder sıralaması/rank, y(v) = derinlik) ve sıralı yapılarda okuma için kullanılır. Mevcut ağaçta sıra: <strong>${seqText}</strong>.`,
+        postorder: `<strong>Uygulama Alanı:</strong> Bir klasör ve alt klasörlerindeki dosyaların kullandıkları toplam alanın hesaplanmasında kullanılır. Mevcut ağaçta sıra: <strong>${seqText}</strong>.`,
+        levelorder: `<strong>Uygulama Alanı:</strong> Ağacı katman katman inceleme ve kuyruk (Queue) tabanlı genişlik öncelikli gezintilerde kullanılır. Mevcut ağaçta sıra: <strong>${seqText}</strong>.`
+      };
+      contentEl.innerHTML = `<div class="app-note">${notesMap[currentMode]}</div>`;
+    }
+
+    function renderControlsBar() {
+      const bar = document.getElementById("controlsBar");
+
+      if (currentMode === "builder") {
+        const nodes = collectNodes(root);
+        const deletable = nodes.filter(n => n.id !== root?.id);
+
+        bar.innerHTML = `
+          <div class="control-group">
+            <label for="parentNodeSel">Üst Düğüm:</label>
+            <select id="parentNodeSel">
+              ${nodes.map(n => `<option value="${n.id}">${n.id}</option>`).join("")}
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="sideSel">Yön:</label>
+            <select id="sideSel">
+              <option value="left">Sol Çocuk (sol)</option>
+              <option value="right">Sağ Çocuk (sag)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="newNodeInp">Yeni Düğüm:</label>
+            <input type="text" id="newNodeInp" maxlength="3" placeholder="Örn: K" />
+          </div>
+          <button class="btn btn-play" onclick="handleBuilderAdd()">Düğüm Ekle</button>
+          <div class="control-group">
+            <label for="delNodeSel">Silinecek:</label>
+            <select id="delNodeSel">
+              ${deletable.length
+                ? deletable.map(n => `<option value="${n.id}">${n.id}</option>`).join("")
+                : `<option value="">Yok</option>`}
+            </select>
+          </div>
+          <button class="btn btn-del" onclick="handleBuilderDelete()">Düğümü Sil</button>
+          <button class="btn btn-reset" onclick="handleBuilderReset()">Varsayılan Ağaç</button>
+        `;
+        return;
+      }
+
+      if (currentMode === "compare") {
+        bar.innerHTML = `
+          <button class="btn btn-step" onclick="switchMode('preorder')">Preorder Animasyonuna Git</button>
+          <button class="btn btn-reset" onclick="handleBuilderReset()">Varsayılan Ağaca Dön</button>
+          <div class="output-pill">Düğüm Sayısı: <span>${collectNodes(root).length}</span></div>
+        `;
+        return;
+      }
+
+      bar.innerHTML = `
+        <button class="btn btn-play" id="btnPlay" onclick="playTraversal()">Oynat</button>
+        <button class="btn btn-step" id="btnStep" onclick="stepTraversal()">Adım İleri</button>
+        <button class="btn btn-reset" id="btnReset" onclick="resetTraversal()">Sıfırla</button>
+        <div class="output-pill">Geçiş Sırası: <span id="outputLabel">-</span></div>
+      `;
+    }
+
+    function handleBuilderAdd() {
+      const parentId = document.getElementById("parentNodeSel").value;
+      const side = document.getElementById("sideSel").value;
+      const inp = document.getElementById("newNodeInp");
+      const val = inp.value.trim();
+
+      if (!val) {
+        startLog("Uyarı");
+        addLog("Lütfen eklenecek düğüm için bir değer girin (örn: K).");
+        return;
+      }
+
+      if (findNode(root, val)) {
+        startLog("Uyarı");
+        addLog(`'${val}' düğümü ağaçta zaten mevcut. Farklı bir değer girin.`);
+        return;
+      }
+
+      const parent = findNode(root, parentId);
+      if (!parent) return;
+
+      const sideLabel = side === "left" ? "sol" : "sag";
+      if (parent[side]) {
+        startLog("Düğüm Güncelleme");
+        addLog(`'${parent.id}' düğümünün mevcut '${sideLabel}' alt dalı '${val}' ile değiştirildi.`);
+      } else {
+        startLog("Düğüm Ekleme");
+        addLog(`'${val}' düğümü '${parent.id}' düğümünün '${sideLabel}' çocuğu olarak bağlandı.`);
+      }
+
+      parent[side] = new BinaryNode(val);
+      inp.value = "";
+      renderCode(side === "left" ? 8 : 12);
+      renderControlsBar();
+      renderTree();
+      renderBottomBox();
+    }
+
+    function detachBinary(parent, targetId) {
+      if (!parent) return false;
+      if (parent.left && parent.left.id === targetId) {
+        parent.left = null;
+        return true;
+      }
+      if (parent.right && parent.right.id === targetId) {
+        parent.right = null;
+        return true;
+      }
+      return detachBinary(parent.left, targetId) || detachBinary(parent.right, targetId);
+    }
+
+    function handleBuilderDelete() {
+      const delId = document.getElementById("delNodeSel").value;
+      if (!delId || delId === root.id) {
+        startLog("Düğüm Silme");
+        addLog("Kök düğüm silinemez veya silinecek başka düğüm bulunmuyor.");
+        return;
+      }
+
+      startLog("Düğüm Silme");
+      detachBinary(root, delId);
+      addLog(`'${delId}' düğümü ve bağlı alt dalları ağaçtan kaldırıldı.`);
+      renderCode(-1);
+      renderControlsBar();
+      renderTree();
+      renderBottomBox();
+    }
+
+    function handleBuilderReset() {
+      root = createSlideSampleTree();
+      startLog("Ağaç Sıfırlandı");
+      addLog("Slayttaki örnek ikili ağaç (A kök) geri yüklendi.");
+      renderCode(-1);
+      renderControlsBar();
+      renderTree();
+      renderBottomBox();
+    }
+
+    function resetTraversal() {
+      stopAutoPlay();
+      stepIndex = -1;
+      visitedSet = new Set();
+      activeNodeId = null;
+      const outEl = document.getElementById("outputLabel");
+      if (outEl) outEl.textContent = "-";
+      renderCode(-1);
+      renderTree();
+      renderBottomBox();
+
+      const tabText = document.querySelector(`.tab-btn[data-mode="${currentMode}"]`)?.textContent.trim() || currentMode;
+      startLog(`${tabText} Geçişi`);
+      addLog("Hazır. 'Oynat' veya 'Adım İleri' ile düğümlerin ziyaret sırasını inceleyebilirsiniz.");
+    }
+
+    function stepTraversal() {
+      const seq = computeSequence(currentMode);
+      const data = TRAVERSAL_DATA[currentMode];
+
+      if (stepIndex + 1 >= seq.length) {
+        stopAutoPlay();
+        activeNodeId = null;
+        renderCode(-1);
+        renderTree();
+        addLog(`Tamamlandı! Çıktı: ${seq.join(" ")}`);
+        return;
+      }
+
+      stepIndex++;
+      const nodeVal = seq[stepIndex];
+      activeNodeId = nodeVal;
+      visitedSet.add(nodeVal);
+
+      const currentSeq = seq.slice(0, stepIndex + 1);
+      const outEl = document.getElementById("outputLabel");
+      if (outEl) outEl.textContent = currentSeq.join(" ");
+
+      renderCode(data.visitLine);
+      renderTree();
+      addLog(`Adım ${stepIndex + 1}: '${nodeVal}' düğümü ziyaret edildi. (Sıra: ${currentSeq.join(" ")})`);
+    }
+
+    function playTraversal() {
+      if (isPlaying) {
+        stopAutoPlay();
+        return;
+      }
+      const seq = computeSequence(currentMode);
+      if (stepIndex + 1 >= seq.length) {
+        resetTraversal();
+      }
+      isPlaying = true;
+      const playBtn = document.getElementById("btnPlay");
+      if (playBtn) playBtn.textContent = "Duraklat";
+      stepTraversal();
+      playTimer = setInterval(() => {
+        stepTraversal();
+      }, 850);
+    }
+
+    function switchMode(mode) {
+      stopAutoPlay();
+      currentMode = mode;
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+
+      const data = TRAVERSAL_DATA[mode];
+      document.getElementById("infoBanner").innerHTML = data.banner;
+      document.getElementById("codeTitle").textContent = data.codeTitle;
+
+      renderControlsBar();
+
+      if (mode === "compare") {
+        visitedSet = new Set();
+        activeNodeId = null;
+        document.getElementById("diagramTitle").textContent = "Mevcut İkili Ağaç Görünümü";
+        renderCode(-1);
+        renderTree();
+        renderBottomBox();
+        startLog("4 Geçiş Karşılaştırması");
+        addLog(`Preorder: ${computeSequence("preorder").join(" ")} | Inorder: ${computeSequence("inorder").join(" ")} | Postorder: ${computeSequence("postorder").join(" ")} | Level Order: ${computeSequence("levelorder").join(" ")}`);
+        return;
+      }
+
+      if (mode === "builder") {
+        visitedSet = new Set();
+        activeNodeId = null;
+        document.getElementById("diagramTitle").textContent = "İkili Ağaç Düzenleme Alanı";
+        renderCode(-1);
+        renderTree();
+        renderBottomBox();
+        startLog("Kendi Ağacını Kur / Düzenle");
+        addLog("Üst düğüm ve yön (sol/sağ) seçerek yeni düğüm ekleyebilir veya seçili düğümü silebilirsiniz.");
+        return;
+      }
+
+      document.getElementById("diagramTitle").textContent = "İkili Ağaç Üzerinde Dolaşma Görünümü";
+      resetTraversal();
+    }
+
+    root = createSlideSampleTree();
+    switchMode("preorder");
+  </script>
+</body>
+</html>

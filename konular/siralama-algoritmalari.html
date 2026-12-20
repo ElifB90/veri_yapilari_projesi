@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sıralama Algoritmaları — Görsel Simülasyon &amp; Java Kodu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font, "Segoe UI", Tahoma, sans-serif);
+    }
+
+    body {
+      background-color: var(--x-bg-eef1f5,#eef1f5);
+      color: var(--x-text-111827,#111827);
+      padding: 18px 24px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--x-text-111827,#111827);
+    }
+
+    .btn-home {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover {
+      background-color: #1f2937;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-1e293b,#1e293b);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      color: var(--x-text-1d4ed8,#1d4ed8);
+    }
+
+    .tab-btn.active {
+      background-color: var(--x-bg-1d4ed8,#1d4ed8);
+      color: #ffffff;
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .info-banner {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--x-text-1e293b,#1e293b);
+    }
+
+    input[type="text"],
+    select.algo-select {
+      padding: 6px 9px;
+      border: 1px solid var(--x-border-94a3b8,#94a3b8);
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-0f172a,#0f172a);
+      outline: none;
+    }
+
+    input[type="text"] {
+      width: 235px;
+    }
+
+    input[type="text"]:focus,
+    select.algo-select:focus {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+    }
+
+    .btn {
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(0.93);
+    }
+
+    .btn-run    { background-color: #0d9488; }
+    .btn-play   { background-color: #16a34a; }
+    .btn-step   { background-color: var(--x-bg-2563eb,#2563eb); }
+    .btn-sample { background-color: #7c3aed; }
+    .btn-reset  { background-color: var(--x-bg-64748b,#64748b); }
+
+    .status-bar {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      border: 1px solid var(--x-border-93c5fd,#93c5fd);
+      border-left: 4px solid var(--x-border-1e3a8a,#1e3a8a);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      margin-bottom: 14px;
+      min-height: 40px;
+      max-height: 150px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .status-step-item {
+      line-height: 1.4;
+    }
+
+    .status-step-item.latest {
+      color: #172554;
+    }
+
+    .status-step-item.older {
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .visual-card {
+      background-color: var(--x-bg-dde3ea,#dde3ea);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .sub-box {
+      background-color: var(--x-bg-e7ecf2,#e7ecf2);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--x-text-334155,#334155);
+      margin-bottom: 8px;
+    }
+
+    .bars-stage {
+      min-height: 215px;
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+      padding: 14px 12px 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .bar-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 38px;
+    }
+
+    .bar-val {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+    }
+
+    .bar-rect {
+      width: 34px;
+      border-radius: 5px 5px 0 0;
+      background-color: var(--x-bg-1e3a8a,#1e3a8a);
+      border: 1px solid #1e40af;
+      transition: height 0.2s ease, background-color 0.2s ease;
+    }
+
+    .bar-rect.active {
+      background-color: #f59e0b;
+      border-color: var(--x-border-b45309,#b45309);
+    }
+
+    .bar-rect.sorted {
+      background-color: #16a34a;
+      border-color: var(--x-border-15803d,#15803d);
+    }
+
+    .bar-idx {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--x-text-475569,#475569);
+    }
+
+    .info-card {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      line-height: 1.58;
+    }
+
+    .info-card-heading {
+      display: block;
+      color: var(--x-text-0f172a,#0f172a);
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .info-card li {
+      margin-bottom: 5px;
+    }
+
+    .info-card li:last-child {
+      margin-bottom: 0;
+    }
+
+    table.cmp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    table.cmp-table th,
+    table.cmp-table td {
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    table.cmp-table th {
+      background-color: var(--x-bg-f1f5f9,#f1f5f9);
+      color: var(--x-text-0f172a,#0f172a);
+      font-weight: 700;
+    }
+
+    .code-card {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .code-title {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .badge-java {
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .code-lines {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.62;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 8px;
+      border-radius: 4px;
+      white-space: pre;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .line-num {
+      color: #64748b;
+      width: 32px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active {
+      background-color: rgba(249, 115, 22, 0.28);
+      border-left: 3px solid #f97316;
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .code-line.active .line-num {
+      color: #fb923c;
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+
+  <div class="top-bar">
+    <h1>Sıralama Algoritmaları</h1>
+    <a href="../index.html" class="btn-home" target="_top">← Ana Menü</a>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="overview" onclick="switchTab('overview')">
+      1. Genel Bakış &amp; Karşılaştırma
+    </button>
+    <button class="tab-btn" data-tab="sim" onclick="switchTab('sim')">
+      2. Adım Adım Simülasyon &amp; Java
+    </button>
+  </div>
+
+  <div class="info-banner" id="infoBanner"></div>
+  <div class="controls-bar" id="controlsBar"></div>
+  <div class="status-bar" id="statusBar"></div>
+
+  <div class="main-grid">
+    <div class="visual-card">
+      <div class="sub-box">
+        <div class="sub-title" id="stageTitle">Dizi Görünümü</div>
+        <div class="bars-stage" id="barsStage"></div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title" id="bottomTitle">Algoritma Özeti ve Kritik Notlar</div>
+        <div id="bottomContent"></div>
+      </div>
+    </div>
+
+    <div class="code-card">
+      <div class="code-header">
+        <span class="code-title" id="codeTitle">Java: Sıralama Özeti</span>
+        <span class="badge-java">JAVA</span>
+      </div>
+      <div class="code-lines" id="codeLines"></div>
+    </div>
+  </div>
+
+  <script>
+    const SLIDE_ARRAY = [25, 57, 48, 37, 12, 92, 86, 33];
+    const SHELL_SLIDE_ARRAY = [5, 7, 2, 9, 6, 1, 3];
+
+    const ALGO_INFO = {
+      bubble: {
+        name: "Bubble Sort (Kabarcık Sıralama)",
+        banner: "<strong>Bubble Sort:</strong> Her turda komşu iki eleman karşılaştırılır; büyük olan sağa taşınır ve her turun sonunda en büyük eleman yerine yerleşir.",
+        codeTitle: "Java: bubbleSort",
+        notes: [
+          "Her dış turda (n - gec - 1) komşu karşılaştırması yapılır; en fazla (n - 1) tur sürer.",
+          "Ek Not: Yer değiştirme olmadığında erken durdurma eklenirse sıralı dizide O(n) hızına çıkar; kararlıdır (stable)."
+        ],
+        code: [
+          "for (int gec = 0; gec < n - 1; gec++) {",
+          "    for (int j = 0; j < n - gec - 1; j++) {",
+          "        if (x[j] > x[j + 1]) {",
+          "            int tut = x[j];",
+          "            x[j] = x[j + 1];",
+          "            x[j + 1] = tut;",
+          "        }",
+          "    }",
+          "}"
+        ]
+      },
+      selection: {
+        name: "Selection Sort (Seçmeli Sıralama)",
+        banner: "<strong>Selection Sort:</strong> Sıralanmamış kısımdaki en küçük eleman bulunur ve sıradaki konumla yer değiştirilir.",
+        codeTitle: "Java: selectionSort",
+        notes: [
+          "Yaklaşık N²/2 karşılaştırma ve tur başına en fazla 1 yer değiştirme yapar; az atama gerektiren durumlarda uygundur.",
+          "Ek Not: Standart hali kararsızdır (unstable); eşit değerlerin göreli sırası değişebilir."
+        ],
+        code: [
+          "for (int i = 0; i < n - 1; i++) {",
+          "    int minIdx = i;",
+          "    for (int j = i + 1; j < n; j++) {",
+          "        if (x[j] < x[minIdx]) minIdx = j;",
+          "    }",
+          "    int tut = x[i]; x[i] = x[minIdx]; x[minIdx] = tut;",
+          "}"
+        ]
+      },
+      insertion: {
+        name: "Insertion Sort (Eklemeli Sıralama)",
+        banner: "<strong>Insertion Sort:</strong> Sol taraf sıralı tutulur; sıradaki eleman kendinden büyük olanlar kaydırılarak uygun yerine yerleştirilir.",
+        codeTitle: "Java: insertionSort",
+        notes: [
+          "Sıralı dizide O(n), ters sıralı ve ortalama durumda O(n²) çalışır; bağlı listede kaydırma maliyeti olmadığı için uygundur.",
+          "Ek Not: Kararlıdır (stable) ve küçük veri kümelerinde (~30 altı) pratik bir seçenektir."
+        ],
+        code: [
+          "for (int i = 1; i < n; i++) {",
+          "    int anahtar = x[i]; int j = i - 1;",
+          "    while (j >= 0 && x[j] > anahtar) {",
+          "        x[j + 1] = x[j];",
+          "        j--;",
+          "    }",
+          "    x[j + 1] = anahtar;",
+          "}"
+        ]
+      },
+      heap: {
+        name: "Heap Sort (Yığın Sıralaması)",
+        banner: "<strong>Heap Sort:</strong> Max-Heap kurulur; en büyük eleman (kök) dizinin sonuna alınır ve kalan yığın boyutu küçültülerek sürdürülür.",
+        codeTitle: "Java: heapSort (0-Tabanlı İndeks)",
+        notes: [
+          "En kötü durumda dahi O(n log n) garanti eder; yapraklar zaten yığın sayıldığı için kurulum dizinin yarısından başlar.",
+          "Ek Not: 0-tabanlı dizide i'nin çocukları 2*i + 1 ve 2*i + 2'dir; kararsız (unstable) bir sıralamadır."
+        ],
+        code: [
+          "for (int i = n / 2 - 1; i >= 0; i--) heapify(x, n, i);",
+          "for (int i = n - 1; i > 0; i--) {",
+          "    int tut = x[0]; x[0] = x[i]; x[i] = tut;",
+          "    heapify(x, i, 0);",
+          "}"
+        ]
+      },
+      shell: {
+        name: "Shell Sort (Azalan Artışlı Sıralama)",
+        banner: "<strong>Shell Sort:</strong> h adım aralığıyla aralıklı elemanlar karşılaştırılıp sıralanır; h küçültülerek en son h = 1 ile tamamlanır.",
+        codeTitle: "Java: shellSort",
+        notes: [
+          "Insertion Sort'un geliştirilmiş halidir; ters sıralı dizilerde klasik Insertion Sort kadar sert etkilenmez.",
+          "Ek Not: Gap dizisi seçimi performansı etkiler; son tur her zaman h = 1 olmalıdır."
+        ],
+        code: [
+          "for (int h = n / 2; h > 0; h /= 2) {",
+          "    for (int i = h; i < n; i++) {",
+          "        int temp = x[i]; int j = i;",
+          "        while (j >= h && x[j - h] > temp) { x[j] = x[j - h]; j -= h; }",
+          "        x[j] = temp;",
+          "    }",
+          "}"
+        ]
+      },
+      radix: {
+        name: "Radix Sort (Basamağa Göre Sıralama — LSD)",
+        banner: "<strong>Radix Sort:</strong> Sayıları birler, onlar, yüzler gibi basamaklara göre sıralar; zaman verimliliği yüksek (O(d·n)), bellek kullanımı daha fazladır.",
+        codeTitle: "Java: radixSort (LSD)",
+        notes: [
+          "En anlamsız basamaktan (LSD) başlayıp en anlamlı basamağa doğru ilerlemek değişken uzunluklu sayılarda doğru sayısal sırayı verir.",
+          "Ek Not: Her basamakta kararlı (stable) alt sıralama gerekir; ek bellek/kova ihtiyacı vardır."
+        ],
+        code: [
+          "int max = bulMaks(x);",
+          "for (int exp = 1; max / exp > 0; exp *= 10) {",
+          "    basamagaGoreSirala(x, exp); // kararli siralama",
+          "}"
+        ]
+      }
+    };
+
+    function buildSteps(algo, inputArr) {
+      const a = inputArr.slice();
+      const n = a.length;
+      const steps = [];
+
+      const pushStep = (arr, active, sorted, line, msg) => {
+        steps.push({
+          arr: arr.slice(),
+          active: active.slice(),
+          sorted: sorted.slice(),
+          line,
+          msg
+        });
+      };
+
+      pushStep(a, [], [], -1, `Başlangıç dizisi: [${a.join(", ")}]`);
+
+      if (algo === "bubble") {
+        const sorted = [];
+        for (let gec = 0; gec < n - 1; gec++) {
+          for (let j = 0; j < n - gec - 1; j++) {
+            pushStep(a, [j, j + 1], sorted, 2, `Tur ${gec + 1}: ${a[j]} ile ${a[j + 1]} karşılaştırılıyor.`);
+            if (a[j] > a[j + 1]) {
+              [a[j], a[j + 1]] = [a[j + 1], a[j]];
+              pushStep(a, [j, j + 1], sorted, 5, `${a[j + 1]} > ${a[j]} olduğu için yer değiştirildi.`);
+            }
+          }
+          sorted.push(n - gec - 1);
+          pushStep(a, [], sorted, 8, `Tur ${gec + 1} bitti: ${a[n - gec - 1]} en sağa yerleşti.`);
+        }
+        if (n > 0 && !sorted.includes(0)) sorted.push(0);
+        pushStep(a, [], sorted.sort((x, y) => x - y), -1, `Sıralama tamamlandı: [${a.join(", ")}]`);
+      } else if (algo === "selection") {
+        const sorted = [];
+        for (let i = 0; i < n - 1; i++) {
+          let minIdx = i;
+          pushStep(a, [i], sorted, 2, `Adım ${i + 1}: ${i}. konum için en küçük aranıyor (başlangıç: ${a[minIdx]}).`);
+          for (let j = i + 1; j < n; j++) {
+            pushStep(a, [minIdx, j], sorted, 4, `En küçük (${a[minIdx]}) ile ${a[j]} karşılaştırılıyor.`);
+            if (a[j] < a[minIdx]) {
+              minIdx = j;
+            }
+          }
+          if (minIdx !== i) {
+            [a[i], a[minIdx]] = [a[minIdx], a[i]];
+            pushStep(a, [i, minIdx], sorted, 6, `En küçük ${a[i]} bulundu, ${i}. elemanla yer değiştirildi.`);
+          }
+          sorted.push(i);
+        }
+        if (n > 0 && !sorted.includes(n - 1)) sorted.push(n - 1);
+        pushStep(a, [], sorted.sort((x, y) => x - y), -1, `Sıralama tamamlandı: [${a.join(", ")}]`);
+      } else if (algo === "insertion") {
+        for (let i = 1; i < n; i++) {
+          const key = a[i];
+          let j = i - 1;
+          pushStep(a, [i], [], 2, `Sıradaki eleman: ${key} (indeks ${i}). Sol kısımda uygun yerine yerleştirilecek.`);
+          while (j >= 0 && a[j] > key) {
+            a[j + 1] = a[j];
+            pushStep(a, [j, j + 1], [], 4, `${a[j]} > ${key} olduğu için sağa kaydırıldı.`);
+            j--;
+          }
+          a[j + 1] = key;
+          pushStep(a, [j + 1], [], 7, `${key} değeri ${j + 1}. konuma yerleşti.`);
+        }
+        const allSorted = a.map((_, idx) => idx);
+        pushStep(a, [], allSorted, -1, `Sıralama tamamlandı: [${a.join(", ")}]`);
+      } else if (algo === "heap") {
+        const sorted = [];
+        function heapify(size, i) {
+          let largest = i;
+          const l = 2 * i + 1;
+          const r = 2 * i + 2;
+          if (l < size && a[l] > a[largest]) largest = l;
+          if (r < size && a[r] > a[largest]) largest = r;
+          if (largest !== i) {
+            [a[i], a[largest]] = [a[largest], a[i]];
+            pushStep(a, [i, largest], sorted, 1, `Heapify: ${a[i]} ile ${a[largest]} yer değiştirildi.`);
+            heapify(size, largest);
+          }
+        }
+        for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+          heapify(n, i);
+        }
+        pushStep(a, [0], sorted, 1, `Max-Heap oluşturuldu; en büyük eleman kök: ${a[0]}.`);
+        for (let end = n - 1; end > 0; end--) {
+          [a[0], a[end]] = [a[end], a[0]];
+          sorted.push(end);
+          pushStep(a, [0, end], sorted, 3, `En büyük eleman (${a[end]}) sona alındı; yığın boyutu ${end} oldu.`);
+          heapify(end, 0);
+        }
+        if (n > 0 && !sorted.includes(0)) sorted.push(0);
+        pushStep(a, [], sorted.sort((x, y) => x - y), -1, `Sıralama tamamlandı: [${a.join(", ")}]`);
+      } else if (algo === "shell") {
+        for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+          pushStep(a, [], [], 1, `Adım aralığı h = ${gap} ile tarama başladı.`);
+          for (let i = gap; i < n; i++) {
+            const temp = a[i];
+            let j = i;
+            pushStep(a, [i], [], 3, `h=${gap} için ${temp} elemanı kontrol ediliyor.`);
+            while (j >= gap && a[j - gap] > temp) {
+              a[j] = a[j - gap];
+              pushStep(a, [j - gap, j], [], 4, `${a[j]} (h=${gap} gerideki) ${j}. konuma kaydırıldı.`);
+              j -= gap;
+            }
+            a[j] = temp;
+            pushStep(a, [j], [], 5, `${temp} değeri ${j}. konuma yerleştirildi.`);
+          }
+        }
+        const allSorted = a.map((_, idx) => idx);
+        pushStep(a, [], allSorted, -1, `Sıralama tamamlandı (h=1 tamamlandı): [${a.join(", ")}]`);
+      } else if (algo === "radix") {
+        const maxVal = n > 0 ? Math.max(...a) : 0;
+        for (let exp = 1; Math.floor(maxVal / exp) > 0; exp *= 10) {
+          const basamakAdi = exp === 1 ? "Birler" : exp === 10 ? "Onlar" : exp === 100 ? "Yüzler" : `${exp}'ler`;
+          pushStep(a, [], [], 2, `${basamakAdi} basamağına (exp=${exp}) göre sıralama yapılıyor.`);
+
+          // Kararlı counting sort (0..9)
+          const output = new Array(n).fill(0);
+          const count = new Array(10).fill(0);
+          for (let i = 0; i < n; i++) {
+            count[Math.floor(a[i] / exp) % 10]++;
+          }
+          for (let d = 1; d < 10; d++) {
+            count[d] += count[d - 1];
+          }
+          for (let i = n - 1; i >= 0; i--) {
+            const digit = Math.floor(a[i] / exp) % 10;
+            output[count[digit] - 1] = a[i];
+            count[digit]--;
+          }
+          for (let i = 0; i < n; i++) a[i] = output[i];
+          pushStep(a, a.map((_, idx) => idx), [], 3, `${basamakAdi} basamağı sonrası dizi: [${a.join(", ")}]`);
+        }
+        const allSorted = a.map((_, idx) => idx);
+        pushStep(a, [], allSorted, -1, `Radix Sort tamamlandı: [${a.join(", ")}]`);
+      }
+
+      return steps;
+    }
+
+    let currentTab = "overview";
+    let currentAlgo = "bubble";
+    let stepsList = [];
+    let stepIdx = 0;
+    let playTimer = null;
+    let isPlaying = false;
+    let logLines = [];
+
+    function startLog(title) {
+      logLines = [`[${title}]`];
+      renderLog();
+    }
+
+    function addLog(text) {
+      logLines.push(`• ${text}`);
+      renderLog();
+    }
+
+    function renderLog() {
+      const bar = document.getElementById("statusBar");
+      bar.innerHTML = logLines
+        .map((line, i) => `<div class="status-step-item ${i === logLines.length - 1 ? "latest" : "older"}">${line}</div>`)
+        .join("");
+      bar.scrollTop = bar.scrollHeight;
+    }
+
+    function renderBars(arr, active = [], sorted = []) {
+      const stage = document.getElementById("barsStage");
+      stage.innerHTML = "";
+      if (!arr || !arr.length) return;
+      const maxVal = Math.max(...arr, 1);
+
+      arr.forEach((val, idx) => {
+        const col = document.createElement("div");
+        col.className = "bar-col";
+
+        const valEl = document.createElement("div");
+        valEl.className = "bar-val";
+        valEl.textContent = val;
+
+        const rect = document.createElement("div");
+        rect.className = "bar-rect";
+        if (active.includes(idx)) rect.classList.add("active");
+        else if (sorted.includes(idx)) rect.classList.add("sorted");
+
+        const hPx = Math.max(20, Math.round((val / maxVal) * 145));
+        rect.style.height = `${hPx}px`;
+
+        const idxEl = document.createElement("div");
+        idxEl.className = "bar-idx";
+        idxEl.textContent = idx;
+
+        col.append(valEl, rect, idxEl);
+        stage.appendChild(col);
+      });
+    }
+
+    function renderCode(activeLine = -1) {
+      const box = document.getElementById("codeLines");
+      if (currentTab === "overview") {
+        const lines = [
+          "// Internal (bellekte) vs External (disk/ikincil bellek)",
+          "// O(n^2): Bubble, Selection, Insertion, Shell",
+          "// O(n log n): Heap, Merge, Quick",
+          "// O(n) sinifi: Radix, Bucket (basamak/kova mantigi)"
+        ];
+        box.innerHTML = lines
+          .map((l, idx) => `<div class="code-line"><span class="line-num">${idx + 1} |</span><span>${l}</span></div>`)
+          .join("");
+        return;
+      }
+
+      const info = ALGO_INFO[currentAlgo];
+      box.innerHTML = info.code
+        .map((l, idx) => {
+          const no = idx + 1;
+          const safe = l.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<div class="code-line ${no === activeLine ? "active" : ""}"><span class="line-num">${no} |</span><span>${safe || " "}</span></div>`;
+        })
+        .join("");
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      if (playTimer) clearInterval(playTimer);
+      playTimer = null;
+      const b = document.getElementById("btnPlay");
+      if (b) b.textContent = "Oynat";
+    }
+
+    function applyStep(i) {
+      if (i < 0 || i >= stepsList.length) return;
+      const st = stepsList[i];
+      renderBars(st.arr, st.active, st.sorted);
+      renderCode(st.line);
+      addLog(st.msg);
+    }
+
+    function parseInputArray() {
+      const raw = document.getElementById("arrInput")?.value || "";
+      const nums = raw
+        .split(/[\s,;]+/)
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !Number.isNaN(n) && n >= 0);
+      return nums.length >= 2 ? nums : SLIDE_ARRAY.slice();
+    }
+
+    function prepareSimulation(useSlideSample = false) {
+      stopPlay();
+      const sel = document.getElementById("algoSelect");
+      if (sel) currentAlgo = sel.value;
+
+      const inputEl = document.getElementById("arrInput");
+      if (useSlideSample && inputEl) {
+        inputEl.value = currentAlgo === "shell" ? SHELL_SLIDE_ARRAY.join(", ") : SLIDE_ARRAY.join(", ");
+      }
+
+      const arr = parseInputArray();
+      stepsList = buildSteps(currentAlgo, arr);
+      stepIdx = 1;
+
+      const info = ALGO_INFO[currentAlgo];
+      document.getElementById("infoBanner").innerHTML = info.banner;
+      document.getElementById("codeTitle").textContent = info.codeTitle;
+      document.getElementById("bottomTitle").textContent = `${info.name} — Notlar`;
+      document.getElementById("bottomContent").innerHTML = `
+        <div class="info-card">
+          <span class="info-card-heading">Önemli Noktalar</span>
+          <ul>${info.notes.map(n => `<li>${n}</li>`).join("")}</ul>
+        </div>
+      `;
+
+      startLog(`${info.name}`);
+      applyStep(0);
+    }
+
+    function togglePlay() {
+      if (isPlaying) { stopPlay(); return; }
+      if (!stepsList.length) return;
+      if (stepIdx >= stepsList.length) {
+        stepIdx = 0;
+        startLog("Baştan Oynatılıyor");
+      }
+      isPlaying = true;
+      document.getElementById("btnPlay").textContent = "Duraklat";
+      applyStep(stepIdx++);
+      if (stepIdx >= stepsList.length) { stopPlay(); return; }
+      playTimer = setInterval(() => {
+        if (stepIdx >= stepsList.length) stopPlay();
+        else { applyStep(stepIdx++); if (stepIdx >= stepsList.length) stopPlay(); }
+      }, 750);
+    }
+
+    function stepForward() {
+      stopPlay();
+      if (!stepsList.length) return;
+      if (stepIdx >= stepsList.length) {
+        stepIdx = 0;
+        startLog("Baştan Başlatıldı");
+      }
+      applyStep(stepIdx++);
+    }
+
+    function renderControls() {
+      const bar = document.getElementById("controlsBar");
+      if (currentTab === "overview") {
+        bar.innerHTML = `<button class="btn btn-step" onclick="switchTab('sim')">Adım Adım Simülasyona Geç →</button>`;
+        return;
+      }
+
+      bar.innerHTML = `
+        <div class="control-group">
+          <label for="algoSelect">Algoritma:</label>
+          <select id="algoSelect" class="algo-select" onchange="prepareSimulation(true)">
+            <option value="bubble">Bubble Sort</option>
+            <option value="selection">Selection Sort</option>
+            <option value="insertion">Insertion Sort</option>
+            <option value="heap">Heap Sort</option>
+            <option value="shell">Shell Sort</option>
+            <option value="radix">Radix Sort (LSD)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="arrInput">Dizi:</label>
+          <input type="text" id="arrInput" value="${SLIDE_ARRAY.join(", ")}" />
+        </div>
+        <button class="btn btn-run" onclick="prepareSimulation(false)">Hazırla</button>
+        <button class="btn btn-sample" onclick="prepareSimulation(true)">Slayt Örneği</button>
+        <button class="btn btn-play" id="btnPlay" onclick="togglePlay()">Oynat</button>
+        <button class="btn btn-step" onclick="stepForward()">Adım İleri</button>
+        <button class="btn btn-reset" onclick="prepareSimulation(true)">Sıfırla</button>
+      `;
+      document.getElementById("algoSelect").value = currentAlgo;
+    }
+
+    function renderOverviewBottom() {
+      document.getElementById("bottomTitle").textContent = "Algoritma Karşılaştırma Tablosu ve Kritik Notlar";
+      document.getElementById("bottomContent").innerHTML = `
+        <div class="info-card">
+          <span class="info-card-heading">Slayt Tablosu ve Teknik Karşılaştırma</span>
+          <table class="cmp-table">
+            <thead>
+              <tr>
+                <th>Algoritma</th>
+                <th>Slayt Grubu</th>
+                <th>Kararlılık</th>
+                <th>Temel Özellik</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Bubble Sort</td><td>O(n²)</td><td>Kararlı</td><td>Komşu takas; her turda en büyük sona gider.</td></tr>
+              <tr><td>Selection Sort</td><td>O(n²)</td><td>Kararsız</td><td>Az takas (~N); en küçük/büyük seçilip yerleştirilir.</td></tr>
+              <tr><td>Insertion Sort</td><td>O(n²)</td><td>Kararlı</td><td>Sıralı kısıma ekler; sıralı dizide O(n), bağlı listede pratik.</td></tr>
+              <tr><td>Heap Sort</td><td>O(n log n)</td><td>Kararsız</td><td>Max-Heap ile en kötü durumda da O(n log n) garanti eder.</td></tr>
+              <tr><td>Shell Sort</td><td>O(n²) / Gap</td><td>Kararsız</td><td>h adımıyla aralıklı sıralama; h=1 ile tamamlanır.</td></tr>
+              <tr><td>Radix Sort</td><td>O(n)</td><td>Kararlı</td><td>Basamaklara göre (LSD/MSD); yüksek hız, ek bellek tüketimi.</td></tr>
+            </tbody>
+          </table>
+          <ul style="margin-top:8px;">
+            <li><strong>Internal vs External:</strong> Veriler bellek içindeyse internal, ikincil bellek/disk devredeyse external sıralama olur.</li>
+            <li><strong>Ek Not:</strong> Tablodaki sınıf etiketleri temel/en iyi yaklaşımları özetler; gerçek performansta girdi düzeni, sabit katsayılar ve bellek kullanımı belirleyicidir.</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function switchTab(tab) {
+      stopPlay();
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderControls();
+
+      if (tab === "overview") {
+        document.getElementById("infoBanner").innerHTML = "<strong>Sıralama Algoritmaları:</strong> Elemanlar bellekteyse <em>internal</em>, bir kısmı ikincil bellekteyse <em>external</em> sıralama yapılır. Aşağıda slaytların özeti ve kritik teknik notlar yer alıyor.";
+        document.getElementById("codeTitle").textContent = "Java: Sıralama Özeti";
+        renderBars(SLIDE_ARRAY, [], []);
+        renderOverviewBottom();
+        renderCode(-1);
+        startLog("Sıralama Algoritmaları — Genel Bakış");
+        addLog("Slayt örneği dizi [25, 57, 48, 37, 12, 92, 86, 33] ekranda; adım adım simülasyon için 2. sekmeye geçebilirsin.");
+      } else {
+        prepareSimulation(true);
+      }
+    }
+
+    switchTab("overview");
+  </script>
+</body>
+</html>

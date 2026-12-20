@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dengeli Ağaçlar (Balanced Trees) — Animasyon &amp; Java Kodu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font, "Segoe UI", Tahoma, sans-serif);
+    }
+
+    body {
+      background-color: var(--x-bg-eef1f5,#eef1f5);
+      color: var(--x-text-111827,#111827);
+      padding: 18px 24px;
+    }
+
+    /* Üst Başlık ve Ana Menü Butonu */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--x-text-111827,#111827);
+    }
+
+    .btn-home {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover {
+      background-color: #1f2937;
+    }
+
+    /* Açıklama Şeridi */
+    .info-banner {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      margin-bottom: 12px;
+      line-height: 1.48;
+    }
+
+    /* Kontrol Çubuğu */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .btn {
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(0.93);
+    }
+
+    .btn-example {
+      background-color: var(--x-bg-2563eb,#2563eb);
+    }
+
+    .btn-example.active-ex {
+      background-color: #16a34a;
+    }
+
+    .btn-reset {
+      background-color: var(--x-bg-64748b,#64748b);
+    }
+
+    /* Mavi / Lacivert Bilgilendirme Satırı */
+    .status-bar {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      border: 1px solid var(--x-border-93c5fd,#93c5fd);
+      border-left: 4px solid var(--x-border-1e3a8a,#1e3a8a);
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      margin-bottom: 14px;
+      min-height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .status-step-item {
+      line-height: 1.38;
+    }
+
+    .status-step-item.latest {
+      color: #172554;
+    }
+
+    .status-step-item.older {
+      opacity: 0.85;
+      font-weight: 600;
+    }
+
+    /* Ana 2 Sütunlu Alan */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.48fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sol Görselleştirme Alanı */
+    .visual-card {
+      background-color: var(--x-bg-dde3ea,#dde3ea);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .sub-box {
+      background-color: var(--x-bg-e7ecf2,#e7ecf2);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--x-text-334155,#334155);
+      margin-bottom: 8px;
+    }
+
+    .scroll-canvas {
+      max-height: 295px;
+      overflow: auto;
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+    }
+
+    svg {
+      display: block;
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+    }
+
+    .info-card {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 6px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    .info-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-card strong {
+      display: block;
+      color: var(--x-text-0f172a,#0f172a);
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      margin-top: 4px;
+    }
+
+    .info-card li {
+      margin-bottom: 4px;
+    }
+
+    .bf-badge {
+      display: inline-block;
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      color: #166534;
+      border: 1px solid var(--x-border-86efac,#86efac);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-weight: 700;
+      font-size: 12px;
+      margin: 0 2px;
+    }
+
+    .bf-bad {
+      background-color: var(--x-bg-fee2e2,#fee2e2);
+      color: #991b1b;
+      border-color: var(--x-border-fca5a5,#fca5a5);
+    }
+
+    /* Tablo */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border-radius: 6px;
+      overflow: hidden;
+      font-size: 12.5px;
+      margin-top: 6px;
+    }
+
+    th, td {
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #1e293b;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    td:first-child {
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+      white-space: nowrap;
+    }
+
+    /* Sağ Panel: Java Kod Kutusu */
+    .code-card {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid #1e293b;
+    }
+
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .code-title {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .badge-java {
+      background-color: #16a34a;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .code-lines {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.62;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 8px;
+      border-radius: 4px;
+      white-space: pre;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .line-num {
+      color: #64748b;
+      width: 32px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active {
+      background-color: rgba(249, 115, 22, 0.28);
+      border-left: 3px solid #f97316;
+      color: #fdba74;
+      font-weight: 700;
+    }
+
+    .code-line.active .line-num {
+      color: #fb923c;
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+
+  <!-- Başlık -->
+  <div class="top-bar">
+    <h1>Dengeli Ağaçlar (Balanced Trees) — Denge Kuralı &amp; Java Kodu</h1>
+    <a href="../index.html" class="btn-home" target="_top">← Ana Menü</a>
+  </div>
+
+  <!-- Açıklama -->
+  <div class="info-banner">
+    <strong>Dengeli Ağaç (Balanced Tree):</strong> Herhangi bir düğümün <strong>denge faktörü</strong>
+    (<code>BF = h_sol - h_sag</code>) yalnızca <span class="bf-badge">-1</span>, <span class="bf-badge">0</span> veya
+    <span class="bf-badge">+1</span> değerlerinden birini almalıdır. Bu değerlerin dışına çıkılırsa
+    (örneğin <span class="bf-badge bf-bad">-2</span> veya <span class="bf-badge bf-bad">+2</span>) o düğümde denge bozulur,
+    karmaşıklık hesaplarından sapılır ve ağaç dengesiz olur.
+  </div>
+
+  <!-- Kontroller -->
+  <div class="controls-bar">
+    <button class="btn btn-example active-ex" data-ex="a" onclick="selectExample('a')">Örnek a (Dengeli)</button>
+    <button class="btn btn-example" data-ex="b" onclick="selectExample('b')">Örnek b (Dengeli)</button>
+    <button class="btn btn-example" data-ex="c" onclick="selectExample('c')">Örnek c (Dengesiz)</button>
+    <button class="btn btn-example" data-ex="d" onclick="selectExample('d')">Örnek d (Dengesiz)</button>
+    <button class="btn btn-reset" onclick="selectExample('a')">Sıfırla</button>
+  </div>
+
+  <!-- Mavi / Lacivert Bilgilendirme Satırı -->
+  <div class="status-bar" id="statusBar"></div>
+
+  <!-- Ana İçerik -->
+  <div class="main-grid">
+
+    <!-- Sol Görselleştirme Alanı -->
+    <div class="visual-card">
+      <div class="sub-box">
+        <div class="sub-title">Örnek Ağaç Görünümü</div>
+        <div class="scroll-canvas">
+          <svg id="balSvg" width="660" height="255"></svg>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title">Denge Şartı &amp; Dengesizliği Anlama</div>
+        <div class="info-card">
+          <strong>1. Denge Faktörü Kuralı: (-1, 0, +1)</strong>
+          <ul>
+            <li>Her düğüm için <strong>BF = h_sol - h_sag</strong> (sol alt ağacın yüksekliği eksi sağ alt ağacın yüksekliği) hesaplanır.</li>
+            <li><strong>BF ∈ {-1, 0, +1}</strong> ise düğüm <strong>dengelidir</strong>:
+              <em>0</em> (iki taraf eşit), <em>+1</em> (sol 1 kat uzun), <em>-1</em> (sağ 1 kat uzun).</li>
+            <li><strong>BF ≤ -2 veya BF ≥ +2</strong> ise (fark 1'den büyükse) düğüm <strong>dengesizdir</strong> ve ağaç dengeli olmaktan çıkar.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <strong>2. Dal Büyümesinin Etkisi &amp; Veri Dağılımı</strong>
+          <ul>
+            <li>Bir dalın fazla büyümesi ağacın dengesini bozar; hesaplanan karmaşıklık ve yürütme zamanı bağıntılarından sapılır.</li>
+            <li>Bunun sonucunda ağaç veri modelinin en önemli getirisi kaybolmaya başlar.</li>
+            <li>Veriler rastgele geldiğinde ağacın dengeli olduğu veya çok az sapma gösterdiği gözlenmiştir.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sub-box">
+        <div class="sub-title">Yükseklik Dengeli Ağaç Yaklaşımları</div>
+        <div class="info-card">
+          BST işlemlerini daha kısa sürede gerçekleştirmek için pek çok BST dengeleme algoritması geliştirilmiştir. Bunlardan bazıları:
+          <table>
+            <thead>
+              <tr>
+                <th>Ağaç / Algoritma</th>
+                <th>Yıl</th>
+                <th>Açıklama / Not</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Adelson-Velskii ve Landis (AVL)</td>
+                <td>1962</td>
+                <td>Her düğümde denge faktörünü (-1, 0, +1) aralığında tutan ilk yükseklik dengeli ağaçtır.</td>
+              </tr>
+              <tr>
+                <td>Splay Ağaçları</td>
+                <td>1978</td>
+                <td>Sık erişilen düğümleri köke yaklaştırarak ortalama erişim süresini iyileştiren yapıdır.</td>
+              </tr>
+              <tr>
+                <td>B-Ağacı ve Çok Yönlü Arama Ağaçları</td>
+                <td>1972</td>
+                <td>Özellikle disk tabanlı büyük veri ve veritabanı indekslerinde kullanılan dengeli çok yönlü yapılardır.</td>
+              </tr>
+              <tr>
+                <td>Red-Black Ağaçları</td>
+                <td>1972</td>
+                <td>Düğüm renklendirme kurallarıyla ağaç yüksekliğini dengeli tutan yapıdır.</td>
+              </tr>
+              <tr>
+                <td>Simetrik İkili B-Ağaçları</td>
+                <td>—</td>
+                <td><em>Symmetric Binary B-Trees</em> olarak da bilinir.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin-top:8px; font-style:italic; color:var(--x-text-334155,#334155);">
+            Not: AVL, Red-Black ve diğer dengeli ağaç türleri ileride ayrı başlıklarda detaylı olarak incelenecektir.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sağ Java Kod Alanı -->
+    <div class="code-card">
+      <div class="code-header">
+        <span class="code-title">Java: Yukseklik, BF ve Denge Kontrolü</span>
+        <span class="badge-java">JAVA</span>
+      </div>
+      <div class="code-lines" id="codeLines"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const EXAMPLES = {
+      a: {
+        label: "a) Dengeli İkili Ağaç",
+        status: "Dengeli: Kök 9 için h_sol = 2, h_sag = 3 → BF = 2 - 3 = -1. Değer {-1, 0, +1} aralığında olduğu için dengelidir.",
+        activeLine: 8,
+        root: {
+          id: "9",
+          children: [
+            {
+              id: "5",
+              children: [{ id: "2", children: [] }, { id: "7", children: [] }]
+            },
+            {
+              id: "14",
+              children: [
+                { id: "13", children: [] },
+                {
+                  id: "38",
+                  children: [{ id: "25", children: [] }, { id: "39", children: [] }]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      b: {
+        label: "b) Dengeli Ağaç (Çok Kollu)",
+        status: "Dengeli: p kökünden çıkan dallar arasındaki yükseklik farkı en fazla 1'dir (en kısa dal 1, en uzun dal 2).",
+        activeLine: 8,
+        root: {
+          id: "p",
+          children: [
+            { id: "A", children: [] },
+            { id: "i", children: [{ id: "L", children: [] }] },
+            { id: "...", children: [] },
+            { id: "z", children: [] }
+          ]
+        }
+      },
+      c: {
+        label: "c) Dengesiz Ağaç",
+        status: "Dengesiz: Kök 9 için h_sol = 2, h_sag = 0 → BF = 2 - 0 = +2. Değer {-1, 0, +1} dışında olduğu için dengesizdir!",
+        activeLine: 9,
+        root: {
+          id: "9",
+          children: [
+            {
+              id: "5",
+              children: [{ id: "7", children: [] }]
+            }
+          ]
+        }
+      },
+      d: {
+        label: "d) Dengesiz Ağaç (Tek Kola Uzama)",
+        status: "Dengesiz: Kök 9 için h_sol = 0, h_sag = 3 → BF = 0 - 3 = -3. Tek yana uzayan yapı dengeyi bozar ve maliyeti artırır!",
+        activeLine: 9,
+        root: {
+          id: "9",
+          children: [
+            {
+              id: "11",
+              children: [
+                {
+                  id: "22",
+                  children: [{ id: "33", children: [] }]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    };
+
+    const JAVA_CODE = [
+      "int yukseklik(Dugum d) {",
+      "    if (d == null) return 0;",
+      "    return 1 + Math.max(yukseklik(d.sol), yukseklik(d.sag));",
+      "}",
+      "int dengeFaktoru(Dugum d) {",
+      "    return yukseklik(d.sol) - yukseklik(d.sag);",
+      "}",
+      "boolean dengeliMi(Dugum d) {",
+      "    int bf = dengeFaktoru(d);",
+      "    return bf == -1 || bf == 0 || bf == 1;",
+      "}"
+    ];
+
+    let currentEx = "a";
+    let logLines = [];
+
+    function startLog(title) {
+      logLines = [`[${title}]`];
+      renderLog();
+    }
+
+    function addLog(text) {
+      logLines.push(`• ${text}`);
+      renderLog();
+    }
+
+    function renderLog() {
+      const bar = document.getElementById("statusBar");
+      bar.innerHTML = logLines
+        .map((line, i) => {
+          const cls = i === logLines.length - 1 ? "latest" : "older";
+          return `<div class="status-step-item ${cls}">${line}</div>`;
+        })
+        .join("");
+    }
+
+    function renderCode(activeLine = -1) {
+      const box = document.getElementById("codeLines");
+      box.innerHTML = JAVA_CODE
+        .map((line, idx) => {
+          const no = idx + 1;
+          const cls = no === activeLine ? "active" : "";
+          const safe = line.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          return `<div class="code-line ${cls}"><span class="line-num">${no} |</span><span>${safe || " "}</span></div>`;
+        })
+        .join("");
+    }
+
+    function renderTree() {
+      const svg = document.getElementById("balSvg");
+      svg.innerHTML = "";
+      const ex = EXAMPLES[currentEx];
+      const root = ex.root;
+
+      function span(n) {
+        if (!n.children || n.children.length === 0) return 1;
+        return n.children.reduce((acc, ch) => acc + span(ch), 0);
+      }
+
+      function depth(n, d = 0) {
+        if (!n.children || n.children.length === 0) return d;
+        return Math.max(...n.children.map(ch => depth(ch, d + 1)));
+      }
+
+      const w = Math.max(660, span(root) * 90 + 40);
+      const h = Math.max(250, 56 + depth(root) * 58);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+
+      const pos = new Map();
+      function place(n, x0, x1, d) {
+        const x = (x0 + x1) / 2;
+        const y = 38 + d * 56;
+        pos.set(n, { x, y });
+        if (!n.children || n.children.length === 0) return;
+        const total = n.children.reduce((s, ch) => s + span(ch), 0);
+        let curX = x0;
+        n.children.forEach(ch => {
+          const chW = ((x1 - x0) * span(ch)) / total;
+          place(ch, curX, curX + chW, d + 1);
+          curX += chW;
+        });
+      }
+      place(root, 24, w - 24, 0);
+
+      pos.forEach(({ x, y }, n) => {
+        (n.children || []).forEach(ch => {
+          const t = pos.get(ch);
+          if (!t) return;
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", x);
+          line.setAttribute("y1", y);
+          line.setAttribute("x2", t.x);
+          line.setAttribute("y2", t.y);
+          line.setAttribute("stroke", "#1e3a8a");
+          line.setAttribute("stroke-width", "1.8");
+          svg.appendChild(line);
+        });
+      });
+
+      const isBalanced = currentEx === "a" || currentEx === "b";
+      pos.forEach(({ x, y }, n) => {
+        const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        c.setAttribute("cx", x);
+        c.setAttribute("cy", y);
+        c.setAttribute("r", 17);
+        c.setAttribute("fill", isBalanced ? "#fef08a" : "#fecaca");
+        c.setAttribute("stroke", isBalanced ? "#1e3a8a" : "#b91c1c");
+        c.setAttribute("stroke-width", "2");
+        svg.appendChild(c);
+
+        const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", x);
+        t.setAttribute("y", y + 5);
+        t.setAttribute("text-anchor", "middle");
+        t.setAttribute("font-size", "12.5");
+        t.setAttribute("font-weight", "700");
+        t.setAttribute("fill", "#0f172a");
+        t.textContent = n.id;
+        svg.appendChild(t);
+      });
+    }
+
+    function selectExample(key) {
+      currentEx = key;
+      document.querySelectorAll(".btn-example").forEach(b => {
+        b.classList.toggle("active-ex", b.dataset.ex === key);
+      });
+      renderTree();
+      renderCode(EXAMPLES[key].activeLine);
+      startLog(EXAMPLES[key].label);
+      addLog(EXAMPLES[key].status);
+    }
+
+    selectExample("a");
+  </script>
+</body>
+</html>
