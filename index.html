@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Veri Yapıları Görselleştirme</title>
+<meta name="claude:search" content="Veri yapılarını ve algoritmaları adım adım görselleştiren Türkçe eğitim sitesinin ana sayfası. Konular listesinden kuyruk, bağlı liste, yığın, ağaç, graf ve sıralama konularına, test bölümünden her konunun sınavına geçilir. Neon mor-mavi, koyu ve açık temalı bir arayüzdür.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237c3aed' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("vyg-tema");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside aria-label="Ana menü" id="nav"></aside>
+<main>
+<header>
+ <button id="mbtn" class="mbtn" type="button" aria-label="Menüyü aç"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><div>Veri Yapıları<b>Görselleştirme</b></div></div>
+ <div class="sp"></div>
+ <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Konu ara..." aria-label="Konu ara"></label>
+ <button id="giris" class="girisbtn" type="button" hidden>Giriş yap</button>
+ <div id="theme" role="group" aria-label="Tema"><button type="button" data-t="light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg>Açık</button><button type="button" data-t="dark"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>Koyu</button></div>
+</header>
+
+<section class="hero" id="top">
+ <h1>Veri yapılarını öğrenmeye<span>hazır mısın?</span></h1>
+ <p>Algoritmaları adım adım keşfet, yapıların nasıl çalıştığını gör!</p>
+ <svg class="tree" viewBox="0 0 150 100" aria-hidden="true"><line x1="75" y1="12" x2="40" y2="48"/><line x1="75" y1="12" x2="110" y2="48"/><line x1="40" y1="48" x2="20" y2="84"/><line x1="40" y1="48" x2="60" y2="84"/><line x1="110" y1="48" x2="90" y2="84"/><line x1="110" y1="48" x2="130" y2="84"/><circle cx="75" cy="12" r="9"/><circle cx="40" cy="48" r="9"/><circle cx="110" cy="48" r="9"/><circle cx="20" cy="84" r="9"/><circle cx="60" cy="84" r="9"/><circle cx="90" cy="84" r="9"/><circle cx="130" cy="84" r="9"/></svg>
+</section>
+
+<section id="anasayfa" class="view">
+ <div class="big">
+  <a class="bigc p" href="#konular"><svg viewBox="0 0 24 24"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h12M9 8h6"/></svg><b>Konular</b><small>Veri yapılarını adım adım görselleştir</small></a>
+  <a class="bigc c" href="#testler"><svg viewBox="0 0 24 24"><path d="M9 11l2 2 4-4M5 4h14v16H5z"/></svg><b>Testler</b><small>Öğrendiklerini sına</small></a>
+ </div>
+ <a class="prog" href="#ilerleme"><span>İlerlemen</span><span class="bar"><i id="pbar"></i></span><b id="ppct">%0</b></a>
+ <form id="hat" class="hat" hidden novalidate>
+  <h3 id="hbas">Giriş yap veya hatırlatma al</h3>
+  <p id="haciklama">Giriş için yalnızca e-posta adresin yeterli, şifre yok. Kayıtlıysan ilerlemen her cihazda yüklenir. İlk kez geliyorsan kaydol, seçtiğin sıklıkta sıradaki konuyu hatırlatan kısa bir posta gönderelim.</p>
+  <div class="hfields">
+   <input type="email" id="hmail" placeholder="E-posta adresin" autocomplete="email" aria-label="E-posta adresi" maxlength="120">
+   <select id="hsik" aria-label="Hatırlatma sıklığı"><option value="gunluk">Her gün</option><option value="haftada3">Haftada 3 gün</option><option value="haftalik" selected>Haftada bir</option></select>
+   <button type="submit">Kaydol</button>
+   <button type="button" id="hgiris" class="alt">Giriş yap</button>
+  </div>
+  <label class="hrz"><input type="checkbox" id="hrz"> E-posta adresimin yalnızca bu hatırlatmalar için kullanılmasını kabul ediyorum. İstediğim zaman postadaki bağlantıdan ayrılabilirim.</label>
+  <p id="hmsg" role="status" aria-live="polite"></p>
+ </form>
+</section>
+
+<section id="konular" class="view" hidden>
+ <a class="back" href="#anasayfa">‹ Ana sayfa</a>
+ <div class="list" id="topics"></div>
+ <div class="none" id="none">Aramanla eşleşen konu bulunamadı. Başka bir kelime dene.</div>
+</section>
+
+<section id="hub" class="view" hidden></section>
+<section id="icerik" class="view" hidden></section>
+
+<section id="ilerleme" class="view" hidden>
+ <a class="back" href="#anasayfa">‹ Ana sayfa</a>
+ <div class="prog" style="margin-top:0"><span>Genel ilerleme</span><span class="bar"><i id="pbar2"></i></span><b id="ppct2">%0</b></div>
+ <div class="stats"><div class="stat"><b id="cnt">0/0</b>konu tamamlandı</div></div>
+ <div class="prog" style="flex-wrap:wrap;margin:0 0 16px"><b>Bugün ne öğrendim?</b><span class="bar"><i id="gbar"></i></span><b id="gtxt">0/1</b><label style="font-size:13px;color:var(--mute)">Günlük hedef konu <select id="goal"></select></label><div id="today" style="flex-basis:100%;color:var(--mute);font-size:14px"></div></div>
+ <a class="back" id="cont" href="#konular">Kaldığın yerden devam et</a>
+ <div class="list" id="plist"></div>
+</section>
+
+<section id="testler" class="tests view" hidden>
+ <a class="back" href="#anasayfa">‹ Ana sayfa</a>
+ <div class="list" id="tests"></div>
+</section>
+
+</main>
+
+<noscript><p style="padding:20px;text-align:center">Bu site JavaScript gerektirir. Lütfen tarayıcınızda JavaScript'i etkinleştirin.</p></noscript>
+<script src="ayarlar.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

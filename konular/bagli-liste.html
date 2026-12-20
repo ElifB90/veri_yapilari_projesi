@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8" />
+  <title>Bağlantılı Liste ile Kuyruk (FIFO) — Animasyon &amp; Java Kodu</title>
+  <style>
+    :root {
+      --bg-sayfa: #f8fafc;
+      --bg-kart: #ffffff;
+      --bg-sahne: #f8fafc;
+      --metin-ana: #0f172a;
+      --metin-ikincil: #475569;
+      --kenarlik: #e2e8f0;
+      --kesikli-kenar: #cbd5e1;
+
+      --btn-ilk: #0d9488;
+      --btn-sona: #22c55e;
+      --btn-sil: #ef4444;
+      --btn-front: #60a5fa;
+      --btn-sifirla: #475569;
+      --btn-geri: #334155;
+
+      --rozet-bg: #e2e8f0;
+      --vurgu-aktif: #f59e0b;
+      --vurgu-eklendi: #22c55e;
+      --vurgu-silindi: #ef4444;
+
+      --kod-bg: #0f172a;
+      --kod-metin: #e2e8f0;
+      --kod-satir-aktif: rgba(245, 158, 11, 0.28);
+      --kod-satir-vurgulu-metin: #fef08a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg-sayfa);
+      color: var(--metin-ana);
+      padding: 24px;
+    }
+
+    .ust-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .ust-bar h2 { margin: 0; }
+    .geri-link {
+      text-decoration: none;
+      background: var(--btn-geri);
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 7px 12px;
+      border-radius: 6px;
+    }
+
+    .ozet-kutu {
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--metin-ikincil);
+    }
+    .ozet-kutu strong { color: var(--metin-ana); }
+
+    .kontroller {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    input {
+      padding: 8px 10px;
+      border: 1px solid var(--kesikli-kenar);
+      border-radius: 6px;
+      width: 125px;
+      font-size: 13px;
+      background: var(--bg-kart);
+    }
+    button.btn {
+      padding: 8px 13px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      color: #fff;
+      font-weight: bold;
+      font-size: 12.5px;
+    }
+    #ilkDugumBtn { background: var(--btn-ilk); }
+    #sonaBaglaBtn { background: var(--btn-sona); }
+    #bastanCikarBtn { background: var(--btn-sil); }
+    #basDugumBtn { background: var(--btn-front); color: var(--x-text-0f172a,#0f172a); }
+    #sifirlaBtn { background: var(--btn-sifirla); }
+
+    .durum-cubugu {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .rozet {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: var(--rozet-bg);
+    }
+    .rozet.uyari {
+      background: var(--x-bg-fef3c7,#fef3c7);
+      color: var(--x-text-92400e,#92400e);
+    }
+
+    .adim-kutusu {
+      font-weight: bold;
+      padding: 6px 2px;
+      margin-bottom: 14px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      color: var(--metin-ana);
+    }
+
+    .calisma-alani {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .calisma-alani { grid-template-columns: 1fr; }
+    }
+
+    .sahne-cerceve {
+      padding: 18px;
+      background: var(--bg-kart);
+      border: 1px solid var(--kenarlik);
+      border-radius: 10px;
+    }
+    .kuyruk-sahnesi {
+      min-height: 180px;
+      padding: 18px;
+      background: var(--bg-sahne);
+      border: 2px dashed var(--kesikli-kenar);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .dugum-kutu {
+      border: 2px solid var(--x-border-334155,#334155);
+      border-radius: 8px;
+      background: var(--bg-kart);
+      padding: 8px 12px;
+      min-width: 86px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .dugum-kutu.front {
+      border-color: var(--x-border-2563eb,#2563eb);
+      background: var(--x-bg-eff6ff,#eff6ff);
+    }
+    .dugum-kutu.eklendi {
+      border-color: var(--vurgu-eklendi);
+      background: var(--x-bg-f0fdf4,#f0fdf4);
+    }
+    .dugum-kutu.vurgulu {
+      border-color: var(--vurgu-aktif);
+      background: var(--x-bg-fffbeb,#fffbeb);
+    }
+    .dugum-etiket {
+      font-size: 10px;
+      color: var(--x-text-2563eb,#2563eb);
+      margin-bottom: 2px;
+    }
+    .dugum-veri {
+      font-size: 15px;
+    }
+    .dugum-sonraki {
+      font-size: 10px;
+      color: var(--metin-ikincil);
+      margin-top: 3px;
+    }
+    .ok-kutu {
+      font-weight: bold;
+      color: var(--metin-ikincil);
+      font-size: 14px;
+    }
+    .bos-mesaj {
+      margin: auto;
+      font-size: 13px;
+      color: var(--x-text-64748b,#64748b);
+      font-weight: bold;
+    }
+
+    .java-panel {
+      background: var(--kod-bg);
+      color: var(--kod-metin);
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid #1e293b;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      position: sticky;
+      top: 18px;
+    }
+    .java-ust {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .java-etiket {
+      background: #2563eb;
+      color: #fff;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .kod-satir {
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: pre;
+    }
+    .kod-satir.aktif-satir {
+      background: var(--kod-satir-aktif);
+      border-left: 3px solid var(--vurgu-aktif);
+      color: var(--kod-satir-vurgulu-metin);
+      font-weight: bold;
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+  <div class="ust-bar">
+    <h2>Bağlantılı Liste ile Kuyruk (FIFO) Animasyonu</h2>
+    <a class="geri-link" href="../index.html" target="_top">← Ana Menü</a>
+  </div>
+
+  <div class="ozet-kutu">
+    <div><strong>Konu:</strong> Bağlantılı liste kuyruğu, sabit dizi boyutu olmadan <code>front</code> (ilk düğüm) ve <code>rear</code> (son düğüm) işaretçileriyle <strong>FIFO</strong> mantığında dinamik olarak büyüyüp küçülür.</div>
+    <div><strong>Gerçek Hayat Örneği:</strong> Hastane polikliniğinde sıraya giren hastaların arka arkaya zincirlenmesi; doktorun her seferinde sıranın en önündeki (<code>front</code>) hastayı içeri alması.</div>
+  </div>
+
+  <div class="kontroller">
+    <input id="sayiInput" type="number" placeholder="Sayı gir" />
+    <button id="ilkDugumBtn" class="btn" type="button">1) İlk Düğümü Oluştur</button>
+    <button id="sonaBaglaBtn" class="btn" type="button">2) Sona Bağla (Enqueue)</button>
+    <button id="bastanCikarBtn" class="btn" type="button">3) Baştan Çıkar (Dequeue)</button>
+    <button id="basDugumBtn" class="btn" type="button">Baş Düğüm (Front)</button>
+    <button id="sifirlaBtn" class="btn" type="button">Sıfırla</button>
+  </div>
+
+  <div class="durum-cubugu">
+    <span id="frontRozet" class="rozet">front = null</span>
+    <span id="rearRozet" class="rozet">rear = null</span>
+    <span id="boyutRozet" class="rozet">boyut = 0</span>
+    <span id="bosRozet" class="rozet uyari">isEmpty() = true</span>
+  </div>
+
+  <div id="adimKutusu" class="adim-kutusu">
+    Kuyruk şu an boş. Önce bir sayı girip "1) İlk Düğümü Oluştur" butonuna bas.
+  </div>
+
+  <div class="calisma-alani">
+    <div class="sahne-cerceve">
+      <div id="kuyrukSahnesi" class="kuyruk-sahnesi"></div>
+    </div>
+
+    <aside class="java-panel">
+      <div class="java-ust">
+        <span>Java Sınıf Yapısı: Dugum &amp; LinkedQueue</span>
+        <span class="java-etiket">JAVA</span>
+      </div>
+      <div id="javaKodAlani"></div>
+    </aside>
+  </div>
+
+  <script>
+    const JAVA_KODU = [
+      "class Dugum {",
+      "    int veri; Dugum sonraki;",
+      "    Dugum(int veri) { this.veri = veri; }",
+      "}",
+      "Dugum front = null, rear = null;",
+      "void ilkDugumOlustur(int x) {",
+      "    Dugum yeni = new Dugum(x);",
+      "    front = rear = yeni;",
+      "}",
+      "void enqueue(int x) {",
+      "    Dugum yeni = new Dugum(x);",
+      "    if (rear == null) { front = rear = yeni; return; }",
+      "    rear.sonraki = yeni;",
+      "    rear = yeni;",
+      "}",
+      "int dequeue() {",
+      "    if (front == null) return -1;",
+      "    int val = front.veri;",
+      "    front = front.sonraki;",
+      "    if (front == null) rear = null;",
+      "    return val;",
+      "}"
+    ];
+
+    let kuyruk = []; // [{ veri: number }]
+    let vurguIdx = -1;
+    let vurguSinifi = "";
+
+    const sayiInput = document.getElementById("sayiInput");
+    const ilkDugumBtn = document.getElementById("ilkDugumBtn");
+    const sonaBaglaBtn = document.getElementById("sonaBaglaBtn");
+    const bastanCikarBtn = document.getElementById("bastanCikarBtn");
+    const basDugumBtn = document.getElementById("basDugumBtn");
+    const sifirlaBtn = document.getElementById("sifirlaBtn");
+
+    const frontRozet = document.getElementById("frontRozet");
+    const rearRozet = document.getElementById("rearRozet");
+    const boyutRozet = document.getElementById("boyutRozet");
+    const bosRozet = document.getElementById("bosRozet");
+    const adimKutusu = document.getElementById("adimKutusu");
+    const kuyrukSahnesi = document.getElementById("kuyrukSahnesi");
+    const javaKodAlani = document.getElementById("javaKodAlani");
+
+    function javaCiz(satir = -1) {
+      javaKodAlani.innerHTML = "";
+      JAVA_KODU.forEach((s, i) => {
+        const div = document.createElement("div");
+        div.className = "kod-satir" + (i === satir ? " aktif-satir" : "");
+        div.textContent = `${i + 1} | ${s}`;
+        javaKodAlani.appendChild(div);
+      });
+    }
+
+    function ekraniCiz() {
+      const frontVal = kuyruk.length ? kuyruk[0].veri : "null";
+      const rearVal = kuyruk.length ? kuyruk[kuyruk.length - 1].veri : "null";
+      frontRozet.textContent = `front = ${frontVal}`;
+      rearRozet.textContent = `rear = ${rearVal}`;
+      boyutRozet.textContent = `boyut = ${kuyruk.length}`;
+      bosRozet.textContent = `isEmpty() = ${kuyruk.length === 0}`;
+
+      kuyrukSahnesi.innerHTML = "";
+      if (!kuyruk.length) {
+        kuyrukSahnesi.innerHTML = `<div class="bos-mesaj">Kuyruk Boş (front = null, rear = null)</div>`;
+        return;
+      }
+
+      kuyruk.forEach((dugum, idx) => {
+        const kutu = document.createElement("div");
+        let sinif = "dugum-kutu";
+        if (idx === 0) sinif += " front";
+        if (idx === vurguIdx && vurguSinifi) sinif += ` ${vurguSinifi}`;
+        kutu.className = sinif;
+
+        const roller = [];
+        if (idx === 0) roller.push("FRONT");
+        if (idx === kuyruk.length - 1) roller.push("REAR");
+        const etiketMetni = roller.length ? roller.join(" / ") : `Düğüm ${idx}`;
+        const sonrakiMetni = idx < kuyruk.length - 1 ? `sonraki → ${kuyruk[idx + 1].veri}` : "sonraki → null";
+
+        kutu.innerHTML = `
+          <div class="dugum-etiket">${etiketMetni}</div>
+          <div class="dugum-veri">${dugum.veri}</div>
+          <div class="dugum-sonraki">${sonrakiMetni}</div>
+        `;
+        kuyrukSahnesi.appendChild(kutu);
+
+        if (idx < kuyruk.length - 1) {
+          const ok = document.createElement("span");
+          ok.className = "ok-kutu";
+          ok.textContent = "→";
+          kuyrukSahnesi.appendChild(ok);
+        }
+      });
+    }
+
+    function sayiAl() {
+      const ham = sayiInput.value.trim();
+      if (ham === "" || Number.isNaN(Number(ham))) {
+        adimKutusu.textContent = "Lütfen geçerli bir sayı gir.";
+        return null;
+      }
+      sayiInput.value = "";
+      sayiInput.focus();
+      return Number(ham);
+    }
+
+    ilkDugumBtn.addEventListener("click", () => {
+      const val = sayiAl();
+      if (val === null) return;
+      kuyruk = [{ veri: val }];
+      vurguIdx = 0;
+      vurguSinifi = "eklendi";
+      javaCiz(7);
+      adimKutusu.textContent = `İlk düğüm (${val}) oluşturuldu; front ve rear artık ${val} düğümünü gösteriyor.`;
+      ekraniCiz();
+    });
+
+    sonaBaglaBtn.addEventListener("click", () => {
+      const val = sayiAl();
+      if (val === null) return;
+      if (!kuyruk.length) {
+        kuyruk = [{ veri: val }];
+        vurguIdx = 0;
+        vurguSinifi = "eklendi";
+        javaCiz(11);
+        adimKutusu.textContent = `Kuyruk boştu; ${val} eklendi ve front = rear = ${val} oldu.`;
+      } else {
+        const eskiRear = kuyruk[kuyruk.length - 1].veri;
+        kuyruk.push({ veri: val });
+        vurguIdx = kuyruk.length - 1;
+        vurguSinifi = "eklendi";
+        javaCiz(13);
+        adimKutusu.textContent = `${eskiRear}.sonraki → ${val} bağlandı ve rear güncellendi (${val}).`;
+      }
+      ekraniCiz();
+    });
+
+    bastanCikarBtn.addEventListener("click", () => {
+      if (!kuyruk.length) {
+        vurguIdx = -1;
+        vurguSinifi = "";
+        javaCiz(16);
+        adimKutusu.textContent = "Kuyruk boş olduğu için baştan çıkarma (dequeue) yapılamadı.";
+        ekraniCiz();
+        return;
+      }
+      const cikan = kuyruk.shift().veri;
+      vurguIdx = kuyruk.length ? 0 : -1;
+      vurguSinifi = "vurgulu";
+      javaCiz(18);
+      adimKutusu.textContent = `Baştaki (front) ${cikan} düğümü çıkarıldı; yeni front: ${kuyruk.length ? kuyruk[0].veri : "null"}.`;
+      ekraniCiz();
+    });
+
+    basDugumBtn.addEventListener("click", () => {
+      if (!kuyruk.length) {
+        vurguIdx = -1;
+        vurguSinifi = "";
+        javaCiz(16);
+        adimKutusu.textContent = "Kuyruk boş; baş düğüm (front) bulunmuyor.";
+        ekraniCiz();
+        return;
+      }
+      vurguIdx = 0;
+      vurguSinifi = "vurgulu";
+      javaCiz(17);
+      adimKutusu.textContent = `Kuyruğun başındaki (front) eleman: ${kuyruk[0].veri}.`;
+      ekraniCiz();
+    });
+
+    sifirlaBtn.addEventListener("click", () => {
+      kuyruk = [];
+      vurguIdx = -1;
+      vurguSinifi = "";
+      javaCiz(-1);
+      adimKutusu.textContent = 'Kuyruk şu an boş. Önce bir sayı girip "1) İlk Düğümü Oluştur" butonuna bas.';
+      ekraniCiz();
+    });
+
+    javaCiz(4);
+    ekraniCiz();
+  </script>
+</body>
+</html>

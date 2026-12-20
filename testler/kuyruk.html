@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuyruk Testleri — 3 Test × 10 Soru</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font, "Segoe UI", Tahoma, sans-serif); }
+    body { background-color: var(--x-bg-eef1f5,#eef1f5); color: var(--x-text-111827,#111827); padding: 18px 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+    .top-left { display: flex; align-items: center; gap: 12px; }
+    .top-bar h1 { font-size: 22px; font-weight: 700; color: var(--x-text-111827,#111827); }
+    .top-right { display: flex; align-items: center; gap: 10px; }
+    .score-badge { background-color: var(--x-bg-dbeafe,#dbeafe); color: var(--x-text-1e3a8a,#1e3a8a); border: 1px solid var(--x-border-93c5fd,#93c5fd); border-left: 4px solid var(--x-border-1d4ed8,#1d4ed8); padding: 7px 14px; border-radius: 8px; font-size: 14px; font-weight: 800; box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08); }
+    .btn-home, .btn-back-list { background-color: #374151; color: #ffffff; border: none; padding: 7px 13px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-home:hover, .btn-back-list:hover { background-color: #1f2937; }
+    .test-list-wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .list-subtitle { background-color: var(--x-bg-e2e7ee,#e2e7ee); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 8px; padding: 11px 15px; font-size: 13.5px; color: var(--x-text-1e293b,#1e293b); line-height: 1.5; }
+    .test-row-card { background-color: var(--x-bg-ffffff,#ffffff); border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 10px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04); }
+    .test-row-card:hover { border-color: var(--x-border-1d4ed8,#1d4ed8); background-color: var(--x-bg-f8fbff,#f8fbff); transform: translateY(-1px); }
+    .test-row-left { display: flex; flex-direction: column; gap: 4px; }
+    .test-row-tag { font-size: 12px; font-weight: 800; color: var(--x-text-1d4ed8,#1d4ed8); text-transform: uppercase; letter-spacing: 0.5px; }
+    .test-row-title { font-size: 16.5px; font-weight: 700; color: var(--x-text-0f172a,#0f172a); }
+    .test-row-desc { font-size: 13px; color: var(--x-text-475569,#475569); line-height: 1.45; }
+    .test-row-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .test-status-pill { background-color: var(--x-bg-eef2f6,#eef2f6); color: var(--x-text-334155,#334155); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .test-status-pill.done { background-color: var(--x-bg-dcfce7,#dcfce7); color: var(--x-text-14532d,#14532d); border-color: var(--x-border-86efac,#86efac); }
+    .btn-enter { background-color: var(--x-bg-1d4ed8,#1d4ed8); color: #ffffff; border: none; padding: 9px 15px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .quiz-screen { display: none; }
+    .quiz-screen.active { display: block; }
+    .info-banner { background-color: var(--x-bg-e2e7ee,#e2e7ee); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 8px; padding: 10px 14px; font-size: 13.5px; color: var(--x-text-1e293b,#1e293b); margin-bottom: 14px; line-height: 1.5; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; max-width: 980px; margin-left: auto; margin-right: auto; }
+    .quiz-card { background-color: var(--x-bg-dde3ea,#dde3ea); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 10px; padding: 18px; max-width: 980px; margin: 0 auto; }
+    .q-meta { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: 700; color: var(--x-text-334155,#334155); text-transform: uppercase; letter-spacing: 0.4px; }
+    .q-box { background-color: var(--x-bg-ffffff,#ffffff); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 8px; padding: 16px; margin-bottom: 14px; }
+    .q-text { font-size: 16px; font-weight: 700; color: var(--x-text-0f172a,#0f172a); line-height: 1.5; margin-bottom: 14px; }
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .opt-btn { text-align: left; background-color: var(--x-bg-f8fafc,#f8fafc); color: var(--x-text-0f172a,#0f172a); border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; display: flex; align-items: center; gap: 10px; }
+    .opt-btn:hover { border-color: var(--x-border-1d4ed8,#1d4ed8); background-color: var(--x-bg-eff6ff,#eff6ff); }
+    .opt-letter { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background-color: var(--x-bg-e2e8f0,#e2e8f0); color: var(--x-text-1e293b,#1e293b); font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .opt-btn.correct { background-color: var(--x-bg-dcfce7,#dcfce7); border-color: var(--x-border-16a34a,#16a34a); color: var(--x-text-14532d,#14532d); }
+    .opt-btn.correct .opt-letter { background-color: #16a34a; color: #ffffff; }
+    .opt-btn.wrong { background-color: var(--x-bg-fee2e2,#fee2e2); border-color: var(--x-border-dc2626,#dc2626); color: var(--x-text-7f1d1d,#7f1d1d); }
+    .opt-btn.wrong .opt-letter { background-color: #dc2626; color: #ffffff; }
+    .feedback-box { border-radius: 8px; padding: 11px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.5; margin-bottom: 14px; display: none; }
+    .feedback-box.ok { display: block; background-color: var(--x-bg-dcfce7,#dcfce7); border: 1px solid var(--x-border-86efac,#86efac); color: var(--x-text-14532d,#14532d); }
+    .feedback-box.err { display: block; background-color: var(--x-bg-fee2e2,#fee2e2); border: 1px solid var(--x-border-fca5a5,#fca5a5); color: var(--x-text-7f1d1d,#7f1d1d); }
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .nav-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { border: none; padding: 8px 14px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; color: #ffffff; transition: filter 0.15s ease; }
+    .btn:hover:not(:disabled) { filter: brightness(0.93); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-prev { background-color: var(--x-bg-64748b,#64748b); }
+    .btn-next { background-color: var(--x-bg-2563eb,#2563eb); }
+    .btn-restart { background-color: #0d9488; }
+    .btn-reset { background-color: #dc2626; }
+    .q-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+    .q-chip { width: 34px; height: 32px; border-radius: 6px; border: 1px solid var(--x-border-cbd5e1,#cbd5e1); background-color: var(--x-bg-ffffff,#ffffff); color: var(--x-text-1e293b,#1e293b); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .q-chip.current { border-color: var(--x-border-1d4ed8,#1d4ed8); box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25); }
+    .q-chip.done-ok { background-color: #16a34a; border-color: var(--x-border-15803d,#15803d); color: #ffffff; }
+    .q-chip.done-err { background-color: #dc2626; border-color: var(--x-border-b91c1c,#b91c1c); color: #ffffff; }
+    .summary-box { background-color: var(--x-bg-ffffff,#ffffff); border: 1px solid var(--x-border-cbd5e1,#cbd5e1); border-radius: 8px; padding: 16px; margin-top: 14px; display: none; }
+    .summary-box.show { display: block; }
+    .summary-box h3 { font-size: 16px; color: var(--x-text-0f172a,#0f172a); margin-bottom: 6px; }
+    .summary-box p { font-size: 13.5px; color: var(--x-text-334155,#334155); line-height: 1.5; margin-bottom: 10px; }
+    @media (max-width: 720px) { .test-row-card { flex-direction: column; align-items: flex-start; } .test-row-right { width: 100%; justify-content: space-between; } }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+  <style>
+    .q-code { display: none; margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--kod-bg, #17124d); color: var(--kod-metin, #ece9ff); font: 13px/1.55 Consolas, "Courier New", monospace; white-space: pre-wrap; overflow-x: auto; }
+    .q-code { font-family: Consolas, "Courier New", monospace !important; }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left"><h1 id="pageTitle">Kuyruk Testleri</h1></div>
+    <div class="top-right">
+      <div class="score-badge" id="scoreBadge" style="display:none;">Doğru: 0 / 10</div>
+      <button class="btn-back-list" id="btnBackList" onclick="showTestList()" style="display:none;">← Test Seçimi</button>
+      <a href="../index.html" class="btn-home" target="_top">← Ana sayfa</a>
+    </div>
+  </div>
+  <div class="test-list-wrap" id="testListView">
+    <div class="list-subtitle"><strong>Kuyruk Test Seçimi:</strong> FIFO mantığı, enqueue/dequeue işlemleri, front ve rear işaretçileri ve çevrimsel kuyruk konularına göre hazırlanmış 3 test × 10 soru.</div>
+    <div id="testRows"></div>
+  </div>
+  <div class="quiz-screen" id="quizScreen">
+    <div class="info-banner"><span id="testDesc"></span><span id="testProgressText"></span></div>
+    <div class="quiz-card">
+      <div class="q-meta"><span id="qCounter">Soru 1 / 10</span><span id="qTopic">Konu</span></div>
+      <div class="q-box"><div class="q-text" id="qText"></div><pre class="q-code" id="qCode"></pre><div class="options-list" id="optionsList"></div></div>
+      <div class="feedback-box" id="feedbackBox"></div>
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button class="btn btn-prev" id="btnPrev" onclick="prevQuestion()">← Önceki Soru</button>
+          <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">Sonraki Soru →</button>
+        </div>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="goToStart()">Testin Başına Dön</button>
+          <button class="btn btn-reset" onclick="resetCurrentTest()">Testi Sıfırla</button>
+        </div>
+      </div>
+      <div class="q-strip" id="qStrip"></div>
+      <div class="summary-box" id="summaryBox">
+        <h3 id="summaryTitle">Test Tamamlandı!</h3>
+        <p id="summaryText"></p>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="resetCurrentTest()">Tekrar Çöz</button>
+          <button class="btn btn-next" id="btnNextTest" onclick="goNextTest()">Sonraki Teste Geç →</button>
+          <button class="btn btn-prev" onclick="showTestList()">Test Listesine Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const STORAGE_KEY = "kuyruk_testleri_v1";
+    const TESTS = [{"id": 0, "shortTitle": "Test-1", "title": "Temel Kavramlar", "desc": "FIFO mantığı, enqueue, dequeue, front ve rear.", "questions": [{"topic": "Dinamik Enqueue", "q": "Kuyrukta önden arkaya [54] → [35] varken enqueue(11) yapılırsa yeni rear hangisi olur?", "options": ["null", "35", "54", "11"], "answer": 3, "explain": "enqueue işlemi kuyruğun sonuna ekleme yaptığı için yeni son (rear) eleman 11 olur."}, {"topic": "Dinamik Dequeue", "q": "Kuyrukta önden arkaya [16] → [27] → [17] elemanları varken dequeue() çağrılırsa hangi eleman çıkar?", "options": ["Kuyruk boş", "27", "17", "16"], "answer": 3, "explain": "FIFO kuralına göre kuyruğun en önündeki (front) ilk eleman olan 16 çıkarılır."}, {"topic": "Dinamik Tek Eleman", "q": "Boş bir kuyruğa yalnızca enqueue(89) yapılırsa front ve rear değerleri ne olur?", "options": ["front ve rear farklı olur", "front = 89 ve rear = 89", "front = 89 ve rear = null", "front = null ve rear = 89"], "answer": 1, "explain": "Kuyrukta tek bir eleman bulunduğunda hem ilk eleman (front) hem de son eleman (rear) 89 olur."}, {"topic": "front ve rear", "q": "Kuyrukta 'front' ve 'rear' işaretçileri hangi uçları temsil eder?", "options": ["front kapasiteyi, rear boyutu gösterir", "front son elemanı, rear ilk elemanı gösterir", "front çıkacak ilk elemanı, rear son eklenen elemanı gösterir", "İkisi de her zaman aynı düğümdür"], "answer": 2, "explain": "Dequeue işlemi front üzerinden, enqueue işlemi ise rear üzerinden ilerletilerek yapılır."}, {"topic": "Dizi Kuyruk Sorunu", "q": "Doğrusal (çevrimsel olmayan) sabit boyutlu dizi kuyrukta baştan eleman çıkardıkça ne sorun yaşanır?", "options": ["Baştaki boşalan hücreler kullanılamayıp rear sona dayandığında kuyruk dolu sanılabilir", "boyut artmaya devam eder", "Elemanlar otomatik sıralanır", "front değeri negatif olur"], "answer": 0, "explain": "Doğrusal dizi kuyrukta front ilerledikçe baştaki yerler boşa çıkar ama rear kapasite sınırına ulaştığında yeni ekleme yapılamaz."}, {"topic": "Boş Kuyruk", "q": "Elemanı boş olan bir kuyrukta isEmpty() çağrılırsa ve dequeue() denenirse ne beklenir?", "options": ["Son eklenen eleman döner", "rear 0 olur", "isEmpty() false döner", "isEmpty() true döner ve çıkarma yapılamaz"], "answer": 3, "explain": "Kuyruk boşken isEmpty() true değerini verir ve çıkarılacak eleman bulunmadığı için dequeue işlemi gerçekleşmez."}, {"topic": "Enqueue / Dequeue", "q": "Kuyrukta yeni eleman ekleme ve baştan eleman çıkarma işlemlerinin standart adları nedir?", "options": ["addHead ve removeHead", "insertLeft ve popRight", "push ve pop", "enqueue ve dequeue"], "answer": 3, "explain": "Kuyrukta sona ekleme işlemine enqueue, ön uçtan çıkarma işlemine dequeue denir."}, {"topic": "FIFO Mantığı", "q": "Kuyruk (Queue) veri yapısında elemanlar hangi sırayla çıkarılır?", "options": ["FIFO (İlk Giren İlk Çıkar)", "LIFO (Son Giren İlk Çıkar)", "En Büyük Değer Önce", "Sondan Başa Doğru"], "answer": 0, "explain": "Kuyrukta sıranın en önünde (front) bekleyen ve ilk giren eleman ilk çıkar (FIFO)."}, {"topic": "Dinamik İşlem Zinciri", "q": "Boş kuyruğa sırasıyla enqueue(84), enqueue(44), dequeue(), enqueue(72) yapılırsa sıradaki front eleman hangisidir?", "options": ["44", "84", "72", "Boş"], "answer": 0, "explain": "İlk giren 84 dequeue() ile çıkarılır ve kuyruğun önünde bekleyen yeni front eleman 44 olur.", "code": "enqueue(84);\nenqueue(44);\ndequeue();\nenqueue(72);"}, {"topic": "Gerçek Hayat Sırası", "q": "Banka gişesinde veya yazıcı kuyruğunda gelen işlerin sırayla işlenmesi hangi veri yapısını yansıtır?", "options": ["Yığın (Stack - LIFO)", "Graph", "İkili Ağaç", "Kuyruk (Queue - FIFO)"], "answer": 3, "explain": "Sıraya ilk giren işin ilk hizmet alması FIFO mantığına dayalı kuyruk yapısıyla modellenir."}]}, {"id": 1, "shortTitle": "Test-2", "title": "Hesaplamalı Sorular 1", "desc": "Kuyruk durumlarını adım adım izleyerek sonucu bulma.", "questions": [{"topic": "Dinamik Çıkan Sıra", "q": "Sırasıyla enqueue(52), enqueue(85), enqueue(55), enqueue(82) yapıldıktan sonra iki kez dequeue() çağrılırsa hangi değerler çıkar?", "options": ["52 ve 85", "85 ve 55", "52 ve 82", "82 ve 55"], "answer": 0, "explain": "Kuyruk ilk girenleri önce çıkardığı için ilk dequeue() ile 52, ikinci dequeue() ile 85 çıkar."}, {"topic": "Dinamik İşlem Zinciri", "q": "Boş kuyruğa sırasıyla enqueue(57), enqueue(94), dequeue(), enqueue(75) yapılırsa sıradaki front eleman hangisidir?", "options": ["57", "75", "Boş", "94"], "answer": 3, "explain": "İlk giren 57 dequeue() ile çıkarılır ve kuyruğun önünde bekleyen yeni front eleman 94 olur.", "code": "enqueue(57);\nenqueue(94);\ndequeue();\nenqueue(75);"}, {"topic": "Dinamik Enqueue", "q": "Kuyrukta önden arkaya [53] → [45] varken enqueue(73) yapılırsa yeni rear hangisi olur?", "options": ["73", "45", "53", "null"], "answer": 0, "explain": "enqueue işlemi kuyruğun sonuna ekleme yaptığı için yeni son (rear) eleman 73 olur."}, {"topic": "Dinamik Tek Eleman", "q": "Boş bir kuyruğa yalnızca enqueue(78) yapılırsa front ve rear değerleri ne olur?", "options": ["front ve rear farklı olur", "front = 78 ve rear = null", "front = 78 ve rear = 78", "front = null ve rear = 78"], "answer": 2, "explain": "Kuyrukta tek bir eleman bulunduğunda hem ilk eleman (front) hem de son eleman (rear) 78 olur."}, {"topic": "Dinamik Enqueue", "q": "Kuyrukta önden arkaya [41] → [87] varken enqueue(40) yapılırsa yeni rear hangisi olur?", "options": ["40", "41", "87", "null"], "answer": 0, "explain": "enqueue işlemi kuyruğun sonuna ekleme yaptığı için yeni son (rear) eleman 40 olur."}, {"topic": "Dinamik Rear Kontrolü", "q": "Boş kuyruğa enqueue(41), enqueue(87), dequeue(), enqueue(37) yapılırsa son durumda rear hangi elemandır?", "options": ["87", "37", "41", "null"], "answer": 1, "explain": "En son enqueue(37) işlemi kuyruğun arkasına eklendiği için güncel rear değeri 37 olur."}, {"topic": "Dinamik Dequeue", "q": "Kuyrukta önden arkaya [25] → [23] → [72] elemanları varken dequeue() çağrılırsa hangi eleman çıkar?", "options": ["25", "Kuyruk boş", "23", "72"], "answer": 0, "explain": "FIFO kuralına göre kuyruğun en önündeki (front) ilk eleman olan 25 çıkarılır."}, {"topic": "Dinamik Son Durum", "q": "[42] → [21] → [85] kuyruğunda tek bir dequeue() yapılırsa kalan elemanlar önden arkaya nasıl sıralanır?", "options": ["[42] → [85]", "[85] → [21]", "[42] → [21]", "[21] → [85]"], "answer": 3, "explain": "Baştaki 42 çıkarıldıktan sonra kuyrukta önden arkaya [21] → [85] kalır."}, {"topic": "Dinamik Boyut Hesabı", "q": "Boş kuyruğa 5 eleman eklendikten sonra 1 eleman çıkarılırsa kuyruktaki güncel eleman sayısı (boyut) kaç olur?", "options": ["1", "5", "4", "6"], "answer": 2, "explain": "5 ekleme ve 1 çıkarma sonrasında kuyrukta 5 - 1 = 4 eleman kalır."}, {"topic": "Dinamik Çıkan Sıra", "q": "Sırasıyla enqueue(51), enqueue(77), enqueue(79), enqueue(39) yapıldıktan sonra iki kez dequeue() çağrılırsa hangi değerler çıkar?", "options": ["77 ve 79", "39 ve 79", "51 ve 77", "51 ve 39"], "answer": 2, "explain": "Kuyruk ilk girenleri önce çıkardığı için ilk dequeue() ile 51, ikinci dequeue() ile 77 çıkar."}]}, {"id": 2, "shortTitle": "Test-3", "title": "Hesaplamalı Sorular 2", "desc": "Farklı eleman ve işlem dizileriyle kuyruk hesapları.", "questions": [{"topic": "Dinamik Son Durum", "q": "[64] → [47] → [42] kuyruğunda tek bir dequeue() yapılırsa kalan elemanlar önden arkaya nasıl sıralanır?", "options": ["[64] → [47]", "[47] → [42]", "[42] → [47]", "[64] → [42]"], "answer": 1, "explain": "Baştaki 64 çıkarıldıktan sonra kuyrukta önden arkaya [47] → [42] kalır."}, {"topic": "Dinamik Enqueue", "q": "Kuyrukta önden arkaya [48] → [89] varken enqueue(14) yapılırsa yeni rear hangisi olur?", "options": ["48", "14", "null", "89"], "answer": 1, "explain": "enqueue işlemi kuyruğun sonuna ekleme yaptığı için yeni son (rear) eleman 14 olur."}, {"topic": "Dinamik Boyut Hesabı", "q": "Boş kuyruğa 4 eleman eklendikten sonra 2 eleman çıkarılırsa kuyruktaki güncel eleman sayısı (boyut) kaç olur?", "options": ["6", "4", "2", "2"], "answer": 2, "explain": "4 ekleme ve 2 çıkarma sonrasında kuyrukta 4 - 2 = 2 eleman kalır."}, {"topic": "Dinamik Tek Eleman", "q": "Boş bir kuyruğa yalnızca enqueue(34) yapılırsa front ve rear değerleri ne olur?", "options": ["front = null ve rear = 34", "front ve rear farklı olur", "front = 34 ve rear = 34", "front = 34 ve rear = null"], "answer": 2, "explain": "Kuyrukta tek bir eleman bulunduğunda hem ilk eleman (front) hem de son eleman (rear) 34 olur."}, {"topic": "Dinamik Çıkan Sıra", "q": "Sırasıyla enqueue(90), enqueue(17), enqueue(12), enqueue(67) yapıldıktan sonra iki kez dequeue() çağrılırsa hangi değerler çıkar?", "options": ["17 ve 12", "90 ve 17", "67 ve 12", "90 ve 67"], "answer": 1, "explain": "Kuyruk ilk girenleri önce çıkardığı için ilk dequeue() ile 90, ikinci dequeue() ile 17 çıkar."}, {"topic": "Dinamik Rear Kontrolü", "q": "Boş kuyruğa enqueue(80), enqueue(48), dequeue(), enqueue(57) yapılırsa son durumda rear hangi elemandır?", "options": ["80", "57", "null", "48"], "answer": 1, "explain": "En son enqueue(57) işlemi kuyruğun arkasına eklendiği için güncel rear değeri 57 olur."}, {"topic": "Dinamik İşlem Zinciri", "q": "Boş kuyruğa sırasıyla enqueue(62), enqueue(72), dequeue(), enqueue(17) yapılırsa sıradaki front eleman hangisidir?", "options": ["17", "Boş", "62", "72"], "answer": 3, "explain": "İlk giren 62 dequeue() ile çıkarılır ve kuyruğun önünde bekleyen yeni front eleman 72 olur.", "code": "enqueue(62);\nenqueue(72);\ndequeue();\nenqueue(17);"}, {"topic": "Dinamik Dequeue", "q": "Kuyrukta önden arkaya [40] → [36] → [32] elemanları varken dequeue() çağrılırsa hangi eleman çıkar?", "options": ["Kuyruk boş", "32", "36", "40"], "answer": 3, "explain": "FIFO kuralına göre kuyruğun en önündeki (front) ilk eleman olan 40 çıkarılır."}, {"topic": "Dinamik Son Durum", "q": "[47] → [65] → [33] kuyruğunda tek bir dequeue() yapılırsa kalan elemanlar önden arkaya nasıl sıralanır?", "options": ["[33] → [65]", "[47] → [65]", "[47] → [33]", "[65] → [33]"], "answer": 3, "explain": "Baştaki 47 çıkarıldıktan sonra kuyrukta önden arkaya [65] → [33] kalır."}, {"topic": "Dinamik Tek Eleman", "q": "Boş bir kuyruğa yalnızca enqueue(60) yapılırsa front ve rear değerleri ne olur?", "options": ["front = 60 ve rear = 60", "front = 60 ve rear = null", "front ve rear farklı olur", "front = null ve rear = 60"], "answer": 0, "explain": "Kuyrukta tek bir eleman bulunduğunda hem ilk eleman (front) hem de son eleman (rear) 60 olur."}]}];
+    const LETTERS = ["A", "B", "C", "D"];
+    let currentTestIdx = 0, currentQIdx = 0, answers = loadAnswers();
+    function loadAnswers() { try { const r = localStorage.getItem(STORAGE_KEY); if (!r) return TESTS.map(t => new Array(t.questions.length).fill(undefined)); const p = JSON.parse(r); return TESTS.map((t, ti) => t.questions.map((_, qi) => (p[ti] && p[ti][qi] !== null ? p[ti][qi] : undefined))); } catch { return TESTS.map(t => new Array(t.questions.length).fill(undefined)); } }
+    function saveAnswers() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(answers)); } catch {} }
+    function getTestCorrectCount(tIdx) { return answers[tIdx].filter(a => a && a.isCorrect).length; }
+    function getTestAnsweredCount(tIdx) { return answers[tIdx].filter(a => a !== undefined).length; }
+    function renderTestList() {
+      const container = document.getElementById("testRows");
+      container.innerHTML = TESTS.map((t, idx) => {
+        const total = t.questions.length, answered = getTestAnsweredCount(idx), correct = getTestCorrectCount(idx), isDone = answered === total;
+        return `<div class="test-row-card" onclick="openTest(${idx})"><div class="test-row-left"><span class="test-row-tag">${t.shortTitle} • ${total} Soru</span><div class="test-row-title">${t.title}</div><div class="test-row-desc">${t.desc}</div></div><div class="test-row-right"><span class="test-status-pill ${isDone ? "done" : ""}">${answered === 0 ? "Başlanmadı" : `Doğru: ${correct} / ${total} (${answered}/${total})`}</span><button class="btn-enter" type="button" onclick="event.stopPropagation(); openTest(${idx});">Teste Gir →</button></div></div>`;
+      }).join("");
+    }
+    function showTestList() { document.getElementById("pageTitle").textContent = "Kuyruk Testleri"; document.getElementById("scoreBadge").style.display = "none"; document.getElementById("btnBackList").style.display = "none"; document.getElementById("testListView").style.display = "flex"; document.getElementById("quizScreen").classList.remove("active"); renderTestList(); }
+    function openTest(idx) { currentTestIdx = idx; currentQIdx = 0; document.getElementById("pageTitle").textContent = `${TESTS[idx].shortTitle} — ${TESTS[idx].title}`; document.getElementById("scoreBadge").style.display = "inline-flex"; document.getElementById("btnBackList").style.display = "inline-flex"; document.getElementById("testListView").style.display = "none"; document.getElementById("quizScreen").classList.add("active"); renderQuestion(); }
+    function updateScoreAndBanner() { const test = TESTS[currentTestIdx], correct = getTestCorrectCount(currentTestIdx), answered = getTestAnsweredCount(currentTestIdx), total = test.questions.length; document.getElementById("scoreBadge").textContent = `Doğru: ${correct} / ${total}`; document.getElementById("testDesc").innerHTML = `<strong>${test.shortTitle}:</strong> ${test.desc}`; document.getElementById("testProgressText").textContent = `Yanıtlanan: ${answered} / ${total}`; }
+    function renderQuestion() {
+      const test = TESTS[currentTestIdx], q = test.questions[currentQIdx], saved = answers[currentTestIdx][currentQIdx];
+      updateScoreAndBanner();
+      document.getElementById("qCounter").textContent = `Soru ${currentQIdx + 1} / ${test.questions.length}`;
+      document.getElementById("qTopic").textContent = q.topic;
+      document.getElementById("qText").textContent = q.q; const qc = document.getElementById("qCode"); if (q.code) { qc.style.display = "block"; qc.textContent = q.code; } else { qc.style.display = "none"; }
+      const list = document.getElementById("optionsList"); list.innerHTML = "";
+      q.options.forEach((opt, idx) => { const btn = document.createElement("button"); btn.type = "button"; btn.className = "opt-btn"; if (saved !== undefined) { if (idx === q.answer) btn.classList.add("correct"); else if (idx === saved.selected && !saved.isCorrect) btn.classList.add("wrong"); } btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span>${opt}</span>`; btn.onclick = () => chooseOption(idx); list.appendChild(btn); });
+      const fb = document.getElementById("feedbackBox"); fb.className = "feedback-box";
+      if (saved !== undefined) { if (saved.isCorrect) { fb.classList.add("ok"); fb.textContent = `Doğru! ${q.explain}`; } else { fb.classList.add("err"); fb.textContent = `Yanlış. Doğru şık ${LETTERS[q.answer]}: ${q.options[q.answer]} — ${q.explain}`; } } else fb.textContent = "";
+      document.getElementById("btnPrev").disabled = currentQIdx === 0; document.getElementById("btnNext").disabled = currentQIdx === test.questions.length - 1;
+      renderQuestionStrip(); renderSummary();
+    }
+    function chooseOption(idx) { const test = TESTS[currentTestIdx], q = test.questions[currentQIdx]; answers[currentTestIdx][currentQIdx] = { selected: idx, isCorrect: idx === q.answer }; saveAnswers(); renderQuestion(); }
+    function renderQuestionStrip() { const test = TESTS[currentTestIdx], strip = document.getElementById("qStrip"); strip.innerHTML = test.questions.map((_, idx) => { const saved = answers[currentTestIdx][idx]; const cls = ["q-chip", idx === currentQIdx ? "current" : "", saved ? (saved.isCorrect ? "done-ok" : "done-err") : ""].filter(Boolean).join(" "); return `<button type="button" class="${cls}" onclick="goToQuestion(${idx})">${idx + 1}</button>`; }).join(""); }
+    function renderSummary() { const test = TESTS[currentTestIdx], answered = getTestAnsweredCount(currentTestIdx), total = test.questions.length, box = document.getElementById("summaryBox"); if (answered < total) { box.classList.remove("show"); return; } const correct = getTestCorrectCount(currentTestIdx); box.classList.add("show"); document.getElementById("summaryTitle").textContent = `${test.shortTitle} Tamamlandı!`; document.getElementById("summaryText").textContent = `Toplam ${total} soruda ${correct} doğru yaptın. İstersen testi sıfırlayıp tekrar çözebilir, sonraki teste geçebilir veya test listesine dönebilirsin.`; document.getElementById("btnNextTest").style.display = currentTestIdx < TESTS.length - 1 ? "inline-block" : "none"; }
+    function goToQuestion(idx) { currentQIdx = idx; renderQuestion(); }
+    function prevQuestion() { if (currentQIdx > 0) { currentQIdx--; renderQuestion(); } }
+    function nextQuestion() { if (currentQIdx < TESTS[currentTestIdx].questions.length - 1) { currentQIdx++; renderQuestion(); } }
+    function goToStart() { currentQIdx = 0; renderQuestion(); }
+    function resetCurrentTest() { answers[currentTestIdx] = new Array(TESTS[currentTestIdx].questions.length).fill(undefined); currentQIdx = 0; saveAnswers(); renderQuestion(); }
+    function goNextTest() { if (currentTestIdx < TESTS.length - 1) openTest(currentTestIdx + 1); }
+    showTestList();
+  </script>
+</body>
+</html>

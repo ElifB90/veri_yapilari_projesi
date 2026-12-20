@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ağaç Türleri Testleri — 5 Test × 10 Soru</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font, "Segoe UI", Tahoma, sans-serif);
+    }
+
+    body {
+      background-color: var(--x-bg-eef1f5,#eef1f5);
+      color: var(--x-text-111827,#111827);
+      padding: 18px 24px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--x-text-111827,#111827);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-badge {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      border: 1px solid var(--x-border-93c5fd,#93c5fd);
+      border-left: 4px solid var(--x-border-1d4ed8,#1d4ed8);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
+    }
+
+    .btn-home,
+    .btn-back-list {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover,
+    .btn-back-list:hover {
+      background-color: #1f2937;
+    }
+
+    /* 5 TESTİN ALT ALTA LİSTELENDİĞİ EKRAN */
+    .test-list-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-subtitle {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      line-height: 1.5;
+    }
+
+    .test-row-card {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .test-row-card:hover {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      background-color: var(--x-bg-f8fbff,#f8fbff);
+      transform: translateY(-1px);
+    }
+
+    .test-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .test-row-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--x-text-1d4ed8,#1d4ed8);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .test-row-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+    }
+
+    .test-row-desc {
+      font-size: 13px;
+      color: var(--x-text-475569,#475569);
+      line-height: 1.45;
+    }
+
+    .test-row-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .test-status-pill {
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+      color: var(--x-text-334155,#334155);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .test-status-pill.done {
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      color: var(--x-text-14532d,#14532d);
+      border-color: var(--x-border-86efac,#86efac);
+    }
+
+    .btn-enter {
+      background-color: var(--x-bg-1d4ed8,#1d4ed8);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* TEST ÇÖZME EKRANI */
+    .quiz-screen {
+      display: none;
+    }
+
+    .quiz-screen.active {
+      display: block;
+    }
+
+    .info-banner {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      margin-bottom: 14px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .quiz-card {
+      background-color: var(--x-bg-dde3ea,#dde3ea);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--x-text-334155,#334155);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .q-box {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background-color: var(--x-bg-f8fafc,#f8fafc);
+      color: var(--x-text-0f172a,#0f172a);
+      border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      background-color: var(--x-bg-eff6ff,#eff6ff);
+    }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--x-bg-e2e8f0,#e2e8f0);
+      color: var(--x-text-1e293b,#1e293b);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      border-color: var(--x-border-16a34a,#16a34a);
+      color: var(--x-text-14532d,#14532d);
+    }
+
+    .opt-btn.correct .opt-letter {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .opt-btn.wrong {
+      background-color: var(--x-bg-fee2e2,#fee2e2);
+      border-color: var(--x-border-dc2626,#dc2626);
+      color: var(--x-text-7f1d1d,#7f1d1d);
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      border: 1px solid var(--x-border-86efac,#86efac);
+      color: var(--x-text-14532d,#14532d);
+    }
+
+    .feedback-box.err {
+      display: block;
+      background-color: var(--x-bg-fee2e2,#fee2e2);
+      border: 1px solid var(--x-border-fca5a5,#fca5a5);
+      color: var(--x-text-7f1d1d,#7f1d1d);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(0.93);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-prev    { background-color: var(--x-bg-64748b,#64748b); }
+    .btn-next    { background-color: var(--x-bg-2563eb,#2563eb); }
+    .btn-restart { background-color: #0d9488; }
+    .btn-reset   { background-color: #dc2626; }
+
+    .q-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-chip {
+      width: 34px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-1e293b,#1e293b);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-chip.current {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+    }
+
+    .q-chip.done-ok {
+      background-color: #16a34a;
+      border-color: var(--x-border-15803d,#15803d);
+      color: #ffffff;
+    }
+
+    .q-chip.done-err {
+      background-color: #dc2626;
+      border-color: var(--x-border-b91c1c,#b91c1c);
+      color: #ffffff;
+    }
+
+    .summary-box {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .summary-box.show {
+      display: block;
+    }
+
+    .summary-box h3 {
+      font-size: 16px;
+      color: var(--x-text-0f172a,#0f172a);
+      margin-bottom: 6px;
+    }
+
+    .summary-box p {
+      font-size: 13.5px;
+      color: var(--x-text-334155,#334155);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .test-row-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .test-row-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <h1 id="pageTitle">Ağaç Türleri Testleri</h1>
+    </div>
+    <div class="top-right">
+      <div class="score-badge" id="scoreBadge" style="display:none;">Doğru: 0 / 10</div>
+      <button class="btn-back-list" id="btnBackList" onclick="showTestList()" style="display:none;">← Test Seçimi</button>
+      <a href="../index.html" class="btn-home" target="_top">← Ağaç Türleri</a>
+    </div>
+  </div>
+
+  <!-- 1. GÖRÜNÜM: 5 TEST ALT ALTA -->
+  <div class="test-list-wrap" id="testListView">
+    <div class="list-subtitle">
+      <strong>Ağaç Türleri Test Seçimi:</strong> Çözmek istediğin teste tıkla; 10 soruluk ekrana sırayla geçelim. Toplam <strong>5 test × 10 soru</strong> hazır.
+    </div>
+    <div id="testRows"></div>
+  </div>
+
+  <!-- 2. GÖRÜNÜM: SEÇİLEN TESTİN 10 SORULUK SAYFASI -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="info-banner">
+      <span id="testDesc"></span>
+      <span id="testProgressText"></span>
+    </div>
+
+    <div class="quiz-card">
+      <div class="q-meta">
+        <span id="qCounter">Soru 1 / 10</span>
+        <span id="qTopic">Konu</span>
+      </div>
+
+      <div class="q-box">
+        <div class="q-text" id="qText"></div>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button class="btn btn-prev" id="btnPrev" onclick="prevQuestion()">← Önceki Soru</button>
+          <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">Sonraki Soru →</button>
+        </div>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="goToStart()">Testin Başına Dön</button>
+          <button class="btn btn-reset" onclick="resetCurrentTest()">Testi Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="q-strip" id="qStrip"></div>
+
+      <div class="summary-box" id="summaryBox">
+        <h3 id="summaryTitle">Test Tamamlandı!</h3>
+        <p id="summaryText"></p>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="resetCurrentTest()">Tekrar Çöz</button>
+          <button class="btn btn-next" id="btnNextTest" onclick="goNextTest()">Sonraki Teste Geç →</button>
+          <button class="btn btn-prev" onclick="showTestList()">Test Listesine Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TESTS = [
+      {
+        id: 0,
+        shortTitle: "Test-1",
+        title: "Ağaç Temelleri & Terminoloji",
+        desc: "Kök, yaprak, iç düğüm, ebeveyn-çocuk, kardeşlik, seviye, derinlik ve yükseklik kavramları.",
+        questions: [
+          {
+            topic: "Ağaç Tanımı",
+            q: "Ağaç veri yapısının çizge (graph) teorisindeki temel farkı nedir?",
+            options: [
+              "Döngü (cycle) içermeyen bağlantılı hiyerarşik bir yapı olması",
+              "Her düğümün mutlaka 2 çocuğa sahip olması",
+              "Yalnızca doğrusal bağlı listeden oluşması",
+              "Kök düğümünün bulunmaması"
+            ],
+            answer: 0,
+            explain: "Ağaçlar döngüsüz (acyclic) ve bağlantılı hiyerarşik yapılardır."
+          },
+          {
+            topic: "Kök Düğüm",
+            q: "Bir ağaçta ebeveyni (parent) olmayan tek düğüm hangisidir?",
+            options: ["Yaprak düğüm", "Kök (root) düğüm", "Kardeş düğüm", "İç düğüm"],
+            answer: 1,
+            explain: "Ağaç hiyerarşisinin en üstünde yer alan ve ebeveyni bulunmayan düğüm köktür."
+          },
+          {
+            topic: "Yaprak Düğüm",
+            q: "Çocuğu olmayan düğümlere ne ad verilir?",
+            options: ["Kök", "Yaprak (leaf)", "Atal düğüm", "Alt ağaç"],
+            answer: 1,
+            explain: "Derecesi/çocuk sayısı 0 olan düğümler yaprak olarak adlandırılır."
+          },
+          {
+            topic: "Kardeşlik",
+            q: "Aynı ebeveyne sahip düğümlere ne denir?",
+            options: ["Kardeş (sibling)", "Torun", "Kök", "Seviye"],
+            answer: 0,
+            explain: "Ortak ebeveyne bağlı düğümler kardeş düğümlerdir."
+          },
+          {
+            topic: "Derinlik",
+            q: "Bir düğümün derinliği (depth) nasıl tanımlanır?",
+            options: [
+              "Kökten o düğüme olan kenar sayısı",
+              "O düğümden en uzak yaprağa olan kenar sayısı",
+              "Toplam çocuk sayısı",
+              "Ağaçtaki toplam düğüm sayısı"
+            ],
+            answer: 0,
+            explain: "Derinlik yukarıdan aşağı ölçülür; kökün derinliği genellikle 0'dır."
+          },
+          {
+            topic: "Yükseklik",
+            q: "Bir düğümün yüksekliği (height) nasıl ölçülür?",
+            options: [
+              "O düğümden en uzak yaprağa giden en uzun yolun kenar sayısı",
+              "Kökten uzaklığı",
+              "Ebeveyn sayısı",
+              "Düğüm değeri"
+            ],
+            answer: 0,
+            explain: "Yükseklik aşağıdan yukarı ölçülür; yaprağın yüksekliği 0 kabul edilir."
+          },
+          {
+            topic: "Düğüm Derecesi",
+            q: "Bir düğümün derecesi (degree) neyi ifade eder?",
+            options: [
+              "Sahip olduğu alt ağaç/çocuk sayısı",
+              "Bulunduğu seviye",
+              "Ağaç yüksekliği",
+              "Anahtar değeri"
+            ],
+            answer: 0,
+            explain: "Düğüm derecesi o düğümden çıkan çocuk bağlantılarının sayısıdır."
+          },
+          {
+            topic: "Kenar Sayısı",
+            q: "n düğümlü bir ağaçta toplam kenar (edge) sayısı kaçtır?",
+            options: ["n", "n - 1", "n + 1", "2n"],
+            answer: 1,
+            explain: "Kök hariç her düğümün tam bir üst kenarı bulunduğu için kenar sayısı n - 1'dir."
+          },
+          {
+            topic: "Alt Ağaç",
+            q: "Bir düğüm ve onun tüm torunlarından oluşan yapıya ne denir?",
+            options: ["Alt ağaç (subtree)", "Kuyruk", "Matris", "Döngü"],
+            answer: 0,
+            explain: "Her düğüm kendi içinde bir alt ağacın köküdür."
+          },
+          {
+            topic: "Boş Ağaç",
+            q: "Hiç düğüm içermeyen ağaç (empty tree) geçerli bir kavram mıdır?",
+            options: [
+              "Evet, 0 düğümlü boş ağaç tanımlanabilir",
+              "Hayır, ağaçta en az 3 düğüm olmalıdır",
+              "Sadece kök varsa geçerlidir",
+              "Yalnızca bağlı listede olur"
+            ],
+            answer: 0,
+            explain: "0 düğümlü ağaç boş ağaç olarak kabul edilir."
+          }
+        ]
+      },
+      {
+        id: 1,
+        shortTitle: "Test-2",
+        title: "İkili Ağaçlar (Binary Tree) & Türleri",
+        desc: "Tam (full), eksiksiz/tam doldurulmuş (complete), mükemmel (perfect) ve yozlaşmış (skewed) ikili ağaçlar.",
+        questions: [
+          {
+            topic: "Binary Tree",
+            q: "Bir ikili ağaçta (Binary Tree) her düğüm en fazla kaç çocuğa sahip olabilir?",
+            options: ["1", "2", "3", "Sınırsız"],
+            answer: 1,
+            explain: "İkili ağaçlarda sol ve sağ olmak üzere en fazla 2 çocuk bulunur."
+          },
+          {
+            topic: "Full Binary Tree",
+            q: "Tam (Full / Proper) ikili ağacın tanımı nedir?",
+            options: [
+              "Her düğümün ya 0 ya da 2 çocuğa sahip olması",
+              "Tüm yaprakların aynı seviyede olması",
+              "Düğümlerin sıralı olması",
+              "Yalnızca sağ çocukların bulunması"
+            ],
+            answer: 0,
+            explain: "Tam ikili ağaçta tek çocuklu (1 dereceli) düğüm bulunmaz."
+          },
+          {
+            topic: "Complete Binary Tree",
+            q: "Eksiksiz (Complete) ikili ağaçta son seviye nasıl doldurulur?",
+            options: [
+              "Rastgele boşluk bırakılarak",
+              "Son seviye hariç tüm seviyeler tam dolu, son seviye soldan sağa doldurulmuş olur",
+              "Sadece en sağa eklenerek",
+              "Kökten aşağı boşlukla"
+            ],
+            answer: 1,
+            explain: "Dizi gösteriminde boşluk kalmaması için son katman soldan sağa doldurulur."
+          },
+          {
+            topic: "Perfect Binary Tree",
+            q: "Mükemmel (Perfect) ikili ağaçta tüm iç düğümler 2 çocukluysa ve yüksekliği h ise düğüm sayısı nedir?",
+            options: ["2^(h+1) - 1", "h^2", "2h + 1", "log₂(h)"],
+            answer: 0,
+            explain: "0. seviyeden h. seviyeye kadar toplam düğüm sayısı 2^(h+1) - 1'dir."
+          },
+          {
+            topic: "Skewed Tree",
+            q: "Tüm düğümlerin yalnızca tek yöne (ör. hep sola) bağlandığı ağaç nasıl adlandırılır?",
+            options: ["Dengeli ağaç", "Yozlaşmış / Eğik (Skewed) ağaç", "Tam ağaç", "Trie"],
+            answer: 1,
+            explain: "Eğik ağaç bağlı listeye benzer ve yükseklik O(n)'e çıkar."
+          },
+          {
+            topic: "Yaprak Kuralı",
+            q: "Boş olmayan bir Full Binary Tree'de iç düğüm sayısı i ise yaprak sayısı l nedir?",
+            options: ["l = i + 1", "l = i - 1", "l = 2i", "l = i"],
+            answer: 0,
+            explain: "Her iç düğüm 2 çocuk eklerken toplam düğüm sayısı i + l = 2i + 1 olur; buradan l = i + 1 çıkar."
+          },
+          {
+            topic: "Sol-Sağ Ayrımı",
+            q: "İkili ağaçta sol çocuk ile sağ çocuğun yer değiştirmesi neyi etkiler?",
+            options: [
+              "Ağacın yapısını/yorumunu değiştirir",
+              "Hiçbir şeyi değiştirmez",
+              "Düğüm sayısını sıfırlar",
+              "Yalnızca rengi değiştirir"
+            ],
+            answer: 0,
+            explain: "İkili ağaçlarda sol ve sağ çocuklar sıralı/konumsal olarak farklıdır."
+          },
+          {
+            topic: "Maksimum Düğüm",
+            q: "Seviye k'de (k ≥ 0) bir ikili ağaçta bulunabilecek maksimum düğüm sayısı nedir?",
+            options: ["2^k", "k + 1", "2k", "k^2"],
+            answer: 0,
+            explain: "Her seviyede kapasite iki katına çıkar; seviye 0'da 1, seviye 1'de 2, seviye k'de 2^k düğüm olur."
+          },
+          {
+            topic: "Minimum Yükseklik",
+            q: "n düğümlü bir ikili ağacın teorik minimum yüksekliği (0-tabanlı) nedir?",
+            options: ["⌊log₂(n)⌋", "n - 1", "n / 2", "1"],
+            answer: 0,
+            explain: "Düğümler katmanlara olabildiğince yayıldığında yükseklik logaritmik olur."
+          },
+          {
+            topic: "Dizi Temsili",
+            q: "Complete Binary Tree'nin dizide tutulmasının en büyük avantajı nedir?",
+            options: [
+              "İşaretçi (pointer) kullanmadan indeks aritmetiğiyle gezilebilmesi",
+              "Sınırsız bellek sağlaması",
+              "Silme gerektirmemesi",
+              "Alfabetik sıralaması"
+            ],
+            answer: 0,
+            explain: "Sol/sağ çocuk ve ebeveyn doğrudan 2i+1, 2i+2 ve (i-1)/2 ile bulunur."
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Test-3",
+        title: "İkili Arama Ağaçları (BST) & İşlemler",
+        desc: "Sol < kök < sağ kuralı, arama, ekleme, tek/çift çocuklu silme ve dengesizlik riski.",
+        questions: [
+          {
+            topic: "BST Kuralı",
+            q: "Standart bir İkili Arama Ağacında (BST) her düğüm için hangisi doğrudur?",
+            options: [
+              "Sol alt ağaçtaki tüm değerler küçük, sağ alt ağaçtaki tüm değerler büyüktür",
+              "Sağ alt ağaçtaki değerler küçüktür",
+              "Kök her zaman en küçüktür",
+              "Yapraklar sıralı olmak zorunda değildir"
+            ],
+            answer: 0,
+            explain: "BST arama özelliğine göre sol alt ağaç < düğüm < sağ alt ağaçtır."
+          },
+          {
+            topic: "Arama Maliyeti",
+            q: "Dengeli bir BST'de ortalama arama zaman karmaşıklığı nedir?",
+            options: ["O(1)", "O(log n)", "O(n)", "O(n log n)"],
+            answer: 1,
+            explain: "Her karşılaştırmada arama alanı yaklaşık yarıya iner."
+          },
+          {
+            topic: "En Kötü Durum",
+            q: "Sıralı (artan) veriler dengesiz bir BST'ye sırayla eklenirse arama süresi ne olur?",
+            options: ["O(log n)", "O(n)", "O(1)", "O(log log n)"],
+            answer: 1,
+            explain: "Ağaç tek tarafa uzar (skewed) ve arama doğrusal zamana (O(n)) düşer."
+          },
+          {
+            topic: "Minimum Bulma",
+            q: "Bir BST'de en küçük değer nerededir?",
+            options: ["Kök düğümde", "En soldaki düğümde", "En sağdaki düğümde", "Son seviyede"],
+            answer: 1,
+            explain: "Sol alt ağaçlar daha küçük değerler içerdiği için sola inerek minimuma ulaşılır."
+          },
+          {
+            topic: "İki Çocuklu Silme",
+            q: "BST'de iki çocuğu olan bir düğüm silinirken hangi değerle yer değiştirilebilir?",
+            options: [
+              "Inorder ardılı (sağ alt ağacın en küçüğü) veya öncülü (sol alt ağacın en büyüğü)",
+              "Kök düğüm",
+              "Rastgele yaprak",
+              "0"
+            ],
+            answer: 0,
+            explain: "BST kuralının bozulmaması için ardıl veya öncül seçilip silinir."
+          },
+          {
+            topic: "Ekleme Konumu",
+            q: "BST'de yeni bir anahtar her zaman nerede eklenir?",
+            options: ["Kökün üzerine", "Arama sonucunda ulaşılan boş (null) yaprak konumuna", "En sağa", "Ortaya"],
+            answer: 1,
+            explain: "Standart eklemede BST kuralına göre inilir ve boş yuvaya düğüm bağlanır."
+          },
+          {
+            topic: "Inorder Çıktısı",
+            q: "BST'de Inorder geçişi hangi sonucu verir?",
+            options: ["Artan sıralı liste", "Azalan sıralı liste", "Seviye listesi", "Karışık liste"],
+            answer: 0,
+            explain: "Sol → Kök → Sağ kuralı BST'de değerleri küçükten büyüğe sıralar."
+          },
+          {
+            topic: "Yaprak Silme",
+            q: "BST'de bir yaprak düğüm silindiğinde ne olur?",
+            options: [
+              "Ebeveynin ilgili bağlantısı null yapılır",
+              "Tüm ağaç yeniden kurulur",
+              "Kök değişir",
+              "Yükseklik artar"
+            ],
+            answer: 0,
+            explain: "Yaprağın çocuğu olmadığı için bağlantıyı koparmak yeterlidir."
+          },
+          {
+            topic: "Tek Çocuklu Silme",
+            q: "Tek çocuğu olan bir BST düğümü silinirse ne yapılır?",
+            options: [
+              "Çocuğu doğrudan ebeveyne bağlanır",
+              "Ağaç boşaltılır",
+              "Sağ çocuk silinir",
+              "Kök ikiye bölünür"
+            ],
+            answer: 0,
+            explain: "Tek çocuk yukarı alınarak düğüm atlanır."
+          },
+          {
+            topic: "Eksik Çözüm",
+            q: "BST'nin en kötü durum O(n) riskini çözmek için hangi ağaç türlerine geçilir?",
+            options: [
+              "Kendi kendini dengeleyen ağaçlara (AVL, Red-Black)",
+              "Tek yönlü bağlı listeye",
+              "Stack'e",
+              "Basit diziye"
+            ],
+            answer: 0,
+            explain: "Dengeli ağaçlar yükseklik artışını O(log n) ile sınırlar."
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "Test-4",
+        title: "Dengeli Ağaçlar (AVL, Red-Black) & Rotasyonlar",
+        desc: "Denge faktörü, LL/RR/LR/RL dönüşleri ve Kırmızı-Siyah ağaç kuralları.",
+        questions: [
+          {
+            topic: "AVL Denge Faktörü",
+            q: "Bir AVL ağacında her düğüm için denge faktörü (sol yükseklik - sağ yükseklik) hangi aralıkta olmalıdır?",
+            options: ["{-1, 0, 1}", "{0, 1, 2}", "{-2, 2}", "Sadece 0"],
+            answer: 0,
+            explain: "AVL ağaçlarında |BF| ≤ 1 koşulu korunur."
+          },
+          {
+            topic: "LL Durumu",
+            q: "Sol-Sol (LL) dengesizliğini gidermek için hangi rotasyon uygulanır?",
+            options: ["Sağa tekli rotasyon (Right Rotation)", "Sola tekli rotasyon", "LR çift rotasyon", "Hiçbiri"],
+            answer: 0,
+            explain: "Sol ağır sol dal için sağa döndürme dengeyi sağlar."
+          },
+          {
+            topic: "RR Durumu",
+            q: "Sağ-Sağ (RR) dengesizliğini gidermek için hangi rotasyon uygulanır?",
+            options: ["Sola tekli rotasyon (Left Rotation)", "Sağa tekli rotasyon", "RL çift rotasyon", "Silme"],
+            answer: 0,
+            explain: "Sağ ağır sağ dal için sola döndürme uygulanır."
+          },
+          {
+            topic: "LR Durumu",
+            q: "Sol-Sağ (LR) dengesizliği nasıl çözülür?",
+            options: [
+              "Önce sola, sonra sağa çift rotasyon",
+              "Sadece sağa rotasyon",
+              "Önce sağa, sonra sola",
+              "Kök silinerek"
+            ],
+            answer: 0,
+            explain: "LR durumunda alt çocuk önce sola döndürülür, ardından sağa rotasyon yapılır."
+          },
+          {
+            topic: "Red-Black Kök",
+            q: "Kırmızı-Siyah (Red-Black) ağaçlarda kök düğümün rengi nedir?",
+            options: ["Siyah", "Kırmızı", "Mavi", "Değişken"],
+            answer: 0,
+            explain: "Red-Black ağacının temel kuralı kökün siyah olmasıdır."
+          },
+          {
+            topic: "Kırmızı Kuralı",
+            q: "Red-Black ağaçta kırmızı bir düğümün çocukları nasıl olmalıdır?",
+            options: [
+              "Siyah (ardışık iki kırmızı düğüm olamaz)",
+              "Kırmızı",
+              "Rastgele",
+              "Sadece yaprak"
+            ],
+            answer: 0,
+            explain: "Kırmızı-kırmızı ihlali recoloring veya rotation ile giderilir."
+          },
+          {
+            topic: "Siyah Yükseklik",
+            q: "Red-Black ağaçlarda kökten yapraklara giden tüm yollarda hangi sayı eşittir?",
+            options: ["Siyah düğüm sayısı (black-height)", "Toplam düğüm sayısı", "Kırmızı sayısı", "Çocuk sayısı"],
+            answer: 0,
+            explain: "Siyah derinlik dengesi ağacın yüksekliğini O(log n) sınırında tutar."
+          },
+          {
+            topic: "AVL vs Red-Black",
+            q: "Arama ağırlıklı iş yüklerinde AVL ağacının Red-Black ağaca göre avantajı nedir?",
+            options: [
+              "Daha sıkı denge sağladığı için yükseklik daha düşük olabilir",
+              "Hiç rotasyon yapmaması",
+              "Bellek kullanmaması",
+              "Eklemede O(1) sürmesi"
+            ],
+            answer: 0,
+            explain: "AVL daha katı denge tutar; Red-Black ise ekleme/silmede daha az rotasyon eğilimindedir."
+          },
+          {
+            topic: "Rotasyon Maliyeti",
+            q: "Tek bir ağaç rotasyonunun zaman karmaşıklığı nedir?",
+            options: ["O(1)", "O(n)", "O(n log n)", "O(n²)"],
+            answer: 0,
+            explain: "Rotasyon yalnızca birkaç işaretçi/referans günceller."
+          },
+          {
+            topic: "BST Koruması",
+            q: "Rotasyon işlemi BST'nin sıralama (inorder) özelliğini bozar mı?",
+            options: [
+              "Hayır, sıralı düzen korunur",
+              "Evet, tamamen bozulur",
+              "Sadece sayılarda bozulur",
+              "Her zaman ters çevirir"
+            ],
+            answer: 0,
+            explain: "Döndürme sırasında alt ağaç sınırları BST kuralını koruyacak şekilde aktarılır."
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "Test-5",
+        title: "Özel Ağaç Türleri & Kullanım Senaryoları",
+        desc: "Heap, Trie (Prefix Tree), B-Tree, N-Ary ağaçlar ve gerçek dünya uygulamaları.",
+        questions: [
+          {
+            topic: "Heap",
+            q: "Öncelik kuyruğu (Priority Queue) implementasyonunda en sık kullanılan ağaç yapısı hangisidir?",
+            options: ["Binary Heap (Min/Max Heap)", "Trie", "Splay", "B+ Tree"],
+            answer: 0,
+            explain: "Heap, en küçük veya en büyük elemana O(1) erişim ve O(log n) güncelleme sağlar."
+          },
+          {
+            topic: "Trie",
+            q: "Otomatik tamamlama (autocomplete) ve sözlük önek aramalarında öne çıkan ağaç hangisidir?",
+            options: ["Trie (Prefix Tree)", "AVL", "Heap", "Spanning Tree"],
+            answer: 0,
+            explain: "Trie düğümleri karakter/önek paylaşarak sözlük aramalarını hızlandırır."
+          },
+          {
+            topic: "B-Tree",
+            q: "Veritabanı indeksleri ve dosya sistemlerinde yaygın kullanılan çok yönlü ağaç hangisidir?",
+            options: ["B-Tree / B+ Tree", "Binary Search Tree", "Skewed Tree", "Decision Tree"],
+            answer: 0,
+            explain: "Yüksek dallanma faktörü sayesinde disk blok okumaları azalır."
+          },
+          {
+            topic: "N-Ary Ağaç",
+            q: "Dosya sistemi klasör-alt klasör hiyerarşisi hangi ağaç modeline örnektir?",
+            options: ["N-Ary (genel çok çocuklu) ağaç", "Sadece 2 düğümlü ağaç", "Heap", "Graph"],
+            answer: 0,
+            explain: "Bir klasörün içinde ikiden fazla alt klasör/dosya bulunabilir."
+          },
+          {
+            topic: "Max-Heap",
+            q: "Max-Heap'te kök düğümde hangi eleman bulunur?",
+            options: ["En büyük eleman", "En küçük eleman", "Ortanca", "Rastgele"],
+            answer: 0,
+            explain: "Max-Heap özelliği her ebeveynin çocuklarından büyük veya eşit olmasını gerektirir."
+          },
+          {
+            topic: "Trie Maliyeti",
+            q: "Trie'de uzunluğu L olan bir kelimenin arama süresi yaklaşık nedir?",
+            options: ["O(L)", "O(n log n)", "O(n²)", "O(1)"],
+            answer: 0,
+            explain: "Arama süresi sözlükteki kelime sayısından ziyade anahtar uzunluğu L ile orantılıdır."
+          },
+          {
+            topic: "Spanning Tree",
+            q: "Bağlantılı bir yönsüz çizgenin tüm düğümlerini döngüsüz bağlayan alt çizgeye ne denir?",
+            options: ["Spanning Tree (İskelet Ağaç)", "Trie", "Min-Heap", "B-Tree"],
+            answer: 0,
+            explain: "n düğümlü çizgede iskelet ağaç n - 1 kenar içerir."
+          },
+          {
+            topic: "Ağaç Seçimi",
+            q: "Eşit düzeyde arama, ekleme ve silme gereken dinamik anahtar kümesinde hangi ağaç ailesi öne çıkar?",
+            options: ["Kendi kendini dengeleyen ikili arama ağaçları (AVL / Red-Black)", "Tek yönlü bağlı liste", "Yozlaşmış BST", "Sabit 2 elemanlı dizi"],
+            answer: 0,
+            explain: "Dinamik güncellemelerde yüksekliği logaritmik tutan dengeli ağaçlar tercih edilir."
+          },
+          {
+            topic: "Bellek Trade-off",
+            q: "Trie'nin hızlı önek aramasına karşılık tipik dezavantajı nedir?",
+            options: [
+              "Alfabe boyutuna bağlı olarak daha fazla bellek tüketebilmesi",
+              "Sadece sayıları tutabilmesi",
+              "Arama yapamaması",
+              "Döngülü olması"
+            ],
+            answer: 0,
+            explain: "Her düğümde çocuk referansları/dizileri bellekte yer kaplar."
+          },
+          {
+            topic: "Doğru Seçim",
+            q: "Sürekli 'en yüksek öncelikli görevi çek' işlemi için hangi yapı en uygundur?",
+            options: ["Max-Heap", "Unordered Array", "Trie", "Skewed BST"],
+            answer: 0,
+            explain: "Max-Heap en yüksek öncelikli elemanı en hızlı şekilde sunar ve günceller."
+          }
+        ]
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let currentTestIdx = 0;
+    let currentQIdx = 0;
+    const answers = TESTS.map(t => new Array(t.questions.length).fill(undefined));
+
+    function getTestCorrectCount(tIdx) {
+      return answers[tIdx].filter(a => a && a.isCorrect).length;
+    }
+
+    function getTestAnsweredCount(tIdx) {
+      return answers[tIdx].filter(a => a !== undefined).length;
+    }
+
+    function renderTestList() {
+      const container = document.getElementById("testRows");
+      container.innerHTML = TESTS.map((t, idx) => {
+        const total = t.questions.length;
+        const answered = getTestAnsweredCount(idx);
+        const correct = getTestCorrectCount(idx);
+        const isDone = answered === total;
+        return `
+          <div class="test-row-card" onclick="openTest(${idx})">
+            <div class="test-row-left">
+              <span class="test-row-tag">${t.shortTitle} • ${total} Soru</span>
+              <div class="test-row-title">${t.title}</div>
+              <div class="test-row-desc">${t.desc}</div>
+            </div>
+            <div class="test-row-right">
+              <span class="test-status-pill ${isDone ? "done" : ""}">
+                ${answered === 0 ? "Başlanmadı" : `Doğru: ${correct} / ${total} (${answered}/${total})`}
+              </span>
+              <button class="btn-enter" type="button" onclick="event.stopPropagation(); openTest(${idx});">
+                Teste Gir →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showTestList() {
+      document.getElementById("pageTitle").textContent = "Ağaç Türleri Testleri";
+      document.getElementById("scoreBadge").style.display = "none";
+      document.getElementById("btnBackList").style.display = "none";
+      document.getElementById("testListView").style.display = "flex";
+      document.getElementById("quizScreen").classList.remove("active");
+      renderTestList();
+    }
+
+    function openTest(idx) {
+      currentTestIdx = idx;
+      currentQIdx = 0;
+      document.getElementById("pageTitle").textContent = `${TESTS[idx].shortTitle} — ${TESTS[idx].title}`;
+      document.getElementById("scoreBadge").style.display = "inline-flex";
+      document.getElementById("btnBackList").style.display = "inline-flex";
+      document.getElementById("testListView").style.display = "none";
+      document.getElementById("quizScreen").classList.add("active");
+      renderQuestion();
+    }
+
+    function updateScoreAndBanner() {
+      const test = TESTS[currentTestIdx];
+      const correct = getTestCorrectCount(currentTestIdx);
+      const answered = getTestAnsweredCount(currentTestIdx);
+      const total = test.questions.length;
+
+      document.getElementById("scoreBadge").textContent = `Doğru: ${correct} / ${total}`;
+      document.getElementById("testDesc").innerHTML = `<strong>${test.shortTitle}:</strong> ${test.desc}`;
+      document.getElementById("testProgressText").textContent = `Yanıtlanan: ${answered} / ${total}`;
+    }
+
+    function renderQuestion() {
+      const test = TESTS[currentTestIdx];
+      const q = test.questions[currentQIdx];
+      const saved = answers[currentTestIdx][currentQIdx];
+
+      updateScoreAndBanner();
+
+      document.getElementById("qCounter").textContent = `Soru ${currentQIdx + 1} / ${test.questions.length}`;
+      document.getElementById("qTopic").textContent = q.topic;
+      document.getElementById("qText").textContent = q.q;
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        if (saved !== undefined) {
+          if (idx === q.answer) btn.classList.add("correct");
+          else if (idx === saved.selected && !saved.isCorrect) btn.classList.add("wrong");
+        }
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => chooseOption(idx);
+        list.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback-box";
+      if (saved !== undefined) {
+        if (saved.isCorrect) {
+          fb.classList.add("ok");
+          fb.textContent = `Doğru! ${q.explain}`;
+        } else {
+          fb.classList.add("err");
+          fb.textContent = `Yanlış. Doğru şık ${LETTERS[q.answer]}: ${q.options[q.answer]} — ${q.explain}`;
+        }
+      } else {
+        fb.textContent = "";
+      }
+
+      document.getElementById("btnPrev").disabled = currentQIdx === 0;
+      document.getElementById("btnNext").disabled = currentQIdx === test.questions.length - 1;
+
+      renderQuestionStrip();
+      renderSummary();
+    }
+
+    function chooseOption(idx) {
+      const test = TESTS[currentTestIdx];
+      const q = test.questions[currentQIdx];
+      const isCorrect = idx === q.answer;
+      answers[currentTestIdx][currentQIdx] = { selected: idx, isCorrect };
+      renderQuestion();
+    }
+
+    function renderQuestionStrip() {
+      const test = TESTS[currentTestIdx];
+      const strip = document.getElementById("qStrip");
+      strip.innerHTML = test.questions.map((_, idx) => {
+        const saved = answers[currentTestIdx][idx];
+        const cls = [
+          "q-chip",
+          idx === currentQIdx ? "current" : "",
+          saved ? (saved.isCorrect ? "done-ok" : "done-err") : ""
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" onclick="goToQuestion(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const test = TESTS[currentTestIdx];
+      const answered = getTestAnsweredCount(currentTestIdx);
+      const total = test.questions.length;
+      const box = document.getElementById("summaryBox");
+
+      if (answered < total) {
+        box.classList.remove("show");
+        return;
+      }
+
+      const correct = getTestCorrectCount(currentTestIdx);
+      box.classList.add("show");
+      document.getElementById("summaryTitle").textContent = `${test.shortTitle} Tamamlandı!`;
+      document.getElementById("summaryText").textContent =
+        `Toplam ${total} soruda ${correct} doğru yaptın. İstersen testi sıfırlayıp tekrar çözebilir, sonraki teste geçebilir veya test listesine dönebilirsin.`;
+      document.getElementById("btnNextTest").style.display =
+        currentTestIdx < TESTS.length - 1 ? "inline-block" : "none";
+    }
+
+    function goToQuestion(idx) {
+      currentQIdx = idx;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const total = TESTS[currentTestIdx].questions.length;
+      if (currentQIdx < total - 1) {
+        currentQIdx++;
+        renderQuestion();
+      }
+    }
+
+    function goToStart() {
+      currentQIdx = 0;
+      renderQuestion();
+    }
+
+    function resetCurrentTest() {
+      answers[currentTestIdx] = new Array(TESTS[currentTestIdx].questions.length).fill(undefined);
+      currentQIdx = 0;
+      renderQuestion();
+    }
+
+    function goNextTest() {
+      if (currentTestIdx < TESTS.length - 1) {
+        openTest(currentTestIdx + 1);
+      }
+    }
+
+    showTestList();
+  </script>
+</body>
+</html>

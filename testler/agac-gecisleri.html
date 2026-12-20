@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ağaç Geçişleri Testleri — 5 Test × 10 Soru</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--font, "Segoe UI", Tahoma, sans-serif);
+    }
+
+    body {
+      background-color: var(--x-bg-eef1f5,#eef1f5);
+      color: var(--x-text-111827,#111827);
+      padding: 18px 24px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .top-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--x-text-111827,#111827);
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-badge {
+      background-color: var(--x-bg-dbeafe,#dbeafe);
+      color: var(--x-text-1e3a8a,#1e3a8a);
+      border: 1px solid var(--x-border-93c5fd,#93c5fd);
+      border-left: 4px solid var(--x-border-1d4ed8,#1d4ed8);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.08);
+    }
+
+    .btn-home,
+    .btn-back-list {
+      background-color: #374151;
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn-home:hover,
+    .btn-back-list:hover {
+      background-color: #1f2937;
+    }
+
+    /* 5 TESTİN ALT ALTA LİSTELENDİĞİ EKRAN */
+    .test-list-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .list-subtitle {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 11px 15px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      line-height: 1.5;
+    }
+
+    .test-row-card {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    .test-row-card:hover {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      background-color: var(--x-bg-f8fbff,#f8fbff);
+      transform: translateY(-1px);
+    }
+
+    .test-row-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .test-row-tag {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--x-text-1d4ed8,#1d4ed8);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .test-row-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+    }
+
+    .test-row-desc {
+      font-size: 13px;
+      color: var(--x-text-475569,#475569);
+      line-height: 1.45;
+    }
+
+    .test-row-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .test-status-pill {
+      background-color: var(--x-bg-eef2f6,#eef2f6);
+      color: var(--x-text-334155,#334155);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .test-status-pill.done {
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      color: var(--x-text-14532d,#14532d);
+      border-color: var(--x-border-86efac,#86efac);
+    }
+
+    .btn-enter {
+      background-color: var(--x-bg-1d4ed8,#1d4ed8);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* TEST ÇÖZME EKRANI */
+    .quiz-screen {
+      display: none;
+    }
+
+    .quiz-screen.active {
+      display: block;
+    }
+
+    .info-banner {
+      background-color: var(--x-bg-e2e7ee,#e2e7ee);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      color: var(--x-text-1e293b,#1e293b);
+      margin-bottom: 14px;
+      line-height: 1.5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .quiz-card {
+      background-color: var(--x-bg-dde3ea,#dde3ea);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 10px;
+      padding: 18px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--x-text-334155,#334155);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .q-box {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .q-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--x-text-0f172a,#0f172a);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background-color: var(--x-bg-f8fafc,#f8fafc);
+      color: var(--x-text-0f172a,#0f172a);
+      border: 1.5px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      background-color: var(--x-bg-eff6ff,#eff6ff);
+    }
+
+    .opt-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background-color: var(--x-bg-e2e8f0,#e2e8f0);
+      color: var(--x-text-1e293b,#1e293b);
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      border-color: var(--x-border-16a34a,#16a34a);
+      color: var(--x-text-14532d,#14532d);
+    }
+
+    .opt-btn.correct .opt-letter {
+      background-color: #16a34a;
+      color: #ffffff;
+    }
+
+    .opt-btn.wrong {
+      background-color: var(--x-bg-fee2e2,#fee2e2);
+      border-color: var(--x-border-dc2626,#dc2626);
+      color: var(--x-text-7f1d1d,#7f1d1d);
+    }
+
+    .opt-btn.wrong .opt-letter {
+      background-color: #dc2626;
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .feedback-box.ok {
+      display: block;
+      background-color: var(--x-bg-dcfce7,#dcfce7);
+      border: 1px solid var(--x-border-86efac,#86efac);
+      color: var(--x-text-14532d,#14532d);
+    }
+
+    .feedback-box.err {
+      display: block;
+      background-color: var(--x-bg-fee2e2,#fee2e2);
+      border: 1px solid var(--x-border-fca5a5,#fca5a5);
+      color: var(--x-text-7f1d1d,#7f1d1d);
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      transition: filter 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(0.93);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-prev    { background-color: var(--x-bg-64748b,#64748b); }
+    .btn-next    { background-color: var(--x-bg-2563eb,#2563eb); }
+    .btn-restart { background-color: #0d9488; }
+    .btn-reset   { background-color: #dc2626; }
+
+    .q-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .q-chip {
+      width: 34px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      background-color: var(--x-bg-ffffff,#ffffff);
+      color: var(--x-text-1e293b,#1e293b);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .q-chip.current {
+      border-color: var(--x-border-1d4ed8,#1d4ed8);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.25);
+    }
+
+    .q-chip.done-ok {
+      background-color: #16a34a;
+      border-color: var(--x-border-15803d,#15803d);
+      color: #ffffff;
+    }
+
+    .q-chip.done-err {
+      background-color: #dc2626;
+      border-color: var(--x-border-b91c1c,#b91c1c);
+      color: #ffffff;
+    }
+
+    .summary-box {
+      background-color: var(--x-bg-ffffff,#ffffff);
+      border: 1px solid var(--x-border-cbd5e1,#cbd5e1);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+      display: none;
+    }
+
+    .summary-box.show {
+      display: block;
+    }
+
+    .summary-box h3 {
+      font-size: 16px;
+      color: var(--x-text-0f172a,#0f172a);
+      margin-bottom: 6px;
+    }
+
+    .summary-box p {
+      font-size: 13.5px;
+      color: var(--x-text-334155,#334155);
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .test-row-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .test-row-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+  </style>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../tema.css">
+<script src="../tema.js"></script>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <h1 id="pageTitle">Ağaç Geçişleri Testleri</h1>
+    </div>
+    <div class="top-right">
+      <div class="score-badge" id="scoreBadge" style="display:none;">Doğru: 0 / 10</div>
+      <button class="btn-back-list" id="btnBackList" onclick="showTestList()" style="display:none;">← Test Seçimi</button>
+      <a href="../index.html" class="btn-home" target="_top">← Geçiş Simülasyonu</a>
+    </div>
+  </div>
+
+  <!-- 1. GÖRÜNÜM: 5 TEST ALT ALTA -->
+  <div class="test-list-wrap" id="testListView">
+    <div class="list-subtitle">
+      <strong>Ağaç Geçişleri Test Seçimi:</strong> Çözmek istediğin teste tıkla; 10 soruluk ekrana sırayla geçelim. Toplam <strong>5 test × 10 soru</strong> hazır.
+    </div>
+    <div id="testRows"></div>
+  </div>
+
+  <!-- 2. GÖRÜNÜM: SEÇİLEN TESTİN 10 SORULUK SAYFASI -->
+  <div class="quiz-screen" id="quizScreen">
+    <div class="info-banner">
+      <span id="testDesc"></span>
+      <span id="testProgressText"></span>
+    </div>
+
+    <div class="quiz-card">
+      <div class="q-meta">
+        <span id="qCounter">Soru 1 / 10</span>
+        <span id="qTopic">Konu</span>
+      </div>
+
+      <div class="q-box">
+        <div class="q-text" id="qText"></div>
+        <div class="options-list" id="optionsList"></div>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox"></div>
+
+      <div class="nav-bar">
+        <div class="nav-group">
+          <button class="btn btn-prev" id="btnPrev" onclick="prevQuestion()">← Önceki Soru</button>
+          <button class="btn btn-next" id="btnNext" onclick="nextQuestion()">Sonraki Soru →</button>
+        </div>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="goToStart()">Testin Başına Dön</button>
+          <button class="btn btn-reset" onclick="resetCurrentTest()">Testi Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="q-strip" id="qStrip"></div>
+
+      <div class="summary-box" id="summaryBox">
+        <h3 id="summaryTitle">Test Tamamlandı!</h3>
+        <p id="summaryText"></p>
+        <div class="nav-group">
+          <button class="btn btn-restart" onclick="resetCurrentTest()">Tekrar Çöz</button>
+          <button class="btn btn-next" id="btnNextTest" onclick="goNextTest()">Sonraki Teste Geç →</button>
+          <button class="btn btn-prev" onclick="showTestList()">Test Listesine Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TESTS = [
+      {
+        id: 0,
+        shortTitle: "Test-1",
+        title: "Preorder (Kök → Sol → Sağ) Temelleri & Uygulamaları",
+        desc: "Önce kök ziyaret mantığı, ağaç kopyalama/serileştirme ve örnek ağaçlarda Preorder çıktısı.",
+        questions: [
+          {
+            topic: "Preorder Sırası",
+            q: "Preorder ağaç geçişinin doğru ziyaret sırası hangisidir?",
+            options: ["Sol → Kök → Sağ", "Sol → Sağ → Kök", "Kök → Sol → Sağ", "Sağ → Kök → Sol"],
+            answer: 2,
+            explain: "Preorder'da önce kök (root) işlenir, sonra sol ve sağ alt ağaçlara inilir."
+          },
+          {
+            topic: "Kullanım Alanı",
+            q: "Bir ikili ağacın yapısını koruyarak kopyalamak veya serileştirmek için hangi geçiş uygundur?",
+            options: ["Preorder", "Inorder", "Postorder", "Hiçbiri"],
+            answer: 0,
+            explain: "Kök önce geldiği için ekleme sırası korunduğunda ağaç yapısı birebir yeniden kurulabilir."
+          },
+          {
+            topic: "Çıktı Analizi",
+            q: "Kökü 50, solu 30, sağı 70 olan basit bir ağaçta Preorder çıktısı nedir?",
+            options: ["30, 50, 70", "30, 70, 50", "50, 30, 70", "70, 50, 30"],
+            answer: 2,
+            explain: "Kök (50) → Sol (30) → Sağ (70) sırasıyla yazdırılır."
+          },
+          {
+            topic: "İfade Ağacı",
+            q: "İfade ağaçlarında Preorder geçişi hangi gösterime karşılık gelir?",
+            options: ["Infix (ara ek)", "Prefix (ön ek)", "Postfix (son ek)", "Binary"],
+            answer: 1,
+            explain: "Operatör (kök) operandlardan önce geldiği için prefix gösterim elde edilir."
+          },
+          {
+            topic: "Taban Durum",
+            q: "Özyinelemeli preorder(Dugum d) fonksiyonunda durma koşulu nedir?",
+            options: ["d.sol == null", "d == null", "d.veri == 0", "d.sag != null"],
+            answer: 1,
+            explain: "Boş düğüme (null) ulaşıldığında geri dönülür."
+          },
+          {
+            topic: "İlk Eleman",
+            q: "Boş olmayan bir ikili ağacın Preorder çıktısında ilk eleman her zaman kimdir?",
+            options: ["En küçük yaprak", "Kök düğüm", "En sağdaki düğüm", "En derin yaprak"],
+            answer: 1,
+            explain: "Preorder ilk adımda doğrudan kök düğümü ziyaret eder."
+          },
+          {
+            topic: "Tek Çocuklu Dal",
+            q: "50 → 30 → 20 şeklinde sola doğru inen bir zincirde Preorder çıktısı nedir?",
+            options: ["20, 30, 50", "30, 20, 50", "50, 30, 20", "50, 20, 30"],
+            answer: 2,
+            explain: "Her adımda mevcut düğüm yazdırılıp sola inilir."
+          },
+          {
+            topic: "Özyineleme Türü",
+            q: "Preorder geçişi hangi dolaşma ailesine girer?",
+            options: ["BFS (Genişlik öncelikli)", "DFS (Derinlik öncelikli)", "Topological", "Dijkstra"],
+            answer: 1,
+            explain: "Alt ağaçlara derinlemesine indiği için DFS tabanlı bir geçişidir."
+          },
+          {
+            topic: "Düğüm Sayısı",
+            q: "n düğümlü bir ağaçta Preorder geçişi kaç düğümü tam olarak bir kez ziyaret eder?",
+            options: ["n / 2", "n - 1", "n", "2n"],
+            answer: 2,
+            explain: "Her düğüm geçiş sırasında tam olarak bir kez işlenir."
+          },
+          {
+            topic: "Java Kodu",
+            q: "Java'da Preorder metodunda 'System.out.print(d.veri)' satırı nerede bulunur?",
+            options: [
+              "preorder(d.sol) ve preorder(d.sag) çağrılarından önce",
+              "İki çağrının tam ortasında",
+              "İki çağrıdan sonra",
+              "if (d == null) satırından önce"
+            ],
+            answer: 0,
+            explain: "Kök önce basılır, ardından sol ve sağ alt ağaç çağrılır."
+          }
+        ]
+      },
+      {
+        id: 1,
+        shortTitle: "Test-2",
+        title: "Inorder (Sol → Kök → Sağ) & BST Sıralı Çıktı",
+        desc: "Sol alt ağaç, kök, sağ alt ağaç sırası; BST doğrulama ve sıralı listeleme.",
+        questions: [
+          {
+            topic: "Inorder Sırası",
+            q: "Inorder ağaç geçişinin doğru ziyaret sırası hangisidir?",
+            options: ["Kök → Sol → Sağ", "Sol → Kök → Sağ", "Sol → Sağ → Kök", "Sağ → Sol → Kök"],
+            answer: 1,
+            explain: "Inorder önce sol alt ağacı, sonra kökü, en son sağ alt ağacı gezer."
+          },
+          {
+            topic: "BST Özelliği",
+            q: "Bir İkili Arama Ağacında (BST) Inorder geçişi nasıl bir çıktı üretir?",
+            options: [
+              "Rastgele sıra",
+              "Küçükten büyüğe sıralı çıktı",
+              "Büyükten küçüğe her zaman ters sıra",
+              "Sadece yaprak düğümler"
+            ],
+            answer: 1,
+            explain: "BST'de sol < kök < sağ kuralı sağlandığından inorder artan sıralı dizi verir."
+          },
+          {
+            topic: "Doğrulama",
+            q: "Bir ikili ağacın geçerli bir BST olup olmadığını kontrol etmede Inorder nasıl kullanılır?",
+            options: [
+              "Çıktının kesin artan sırada olup olmadığına bakılır",
+              "Sadece kökün yüksekliği ölçülür",
+              "Yaprak sayısı sayılır",
+              "Son eleman silinir"
+            ],
+            answer: 0,
+            explain: "Inorder dizisi artan değilse BST kuralı ihlal edilmiş demektir."
+          },
+          {
+            topic: "Örnek BST",
+            q: "[50, 30, 70, 20, 40, 60, 80] BST'sinin Inorder çıktısı nedir?",
+            options: [
+              "50, 30, 20, 40, 70, 60, 80",
+              "20, 30, 40, 50, 60, 70, 80",
+              "20, 40, 30, 60, 80, 70, 50",
+              "80, 70, 60, 50, 40, 30, 20"
+            ],
+            answer: 1,
+            explain: "BST'nin inorder dolaşımı düğümleri artan sırada listeler."
+          },
+          {
+            topic: "İfade Ağacı",
+            q: "Aritmetik ifade ağaçlarında Inorder hangi gösterime yakındır?",
+            options: ["Infix (parantezli/olağan matematik yazımı)", "Prefix", "Postfix", "Octal"],
+            answer: 0,
+            explain: "Operatör iki çocuk arasına düştüğü için infix gösterim elde edilir."
+          },
+          {
+            topic: "İlk Eleman",
+            q: "Boş olmayan bir BST'de Inorder çıktısının ilk elemanı hangi değeri temsil eder?",
+            options: ["Kök değeri", "Ağaçtaki en küçük değer", "Ağaçtaki en büyük değer", "Ortalama değer"],
+            answer: 1,
+            explain: "En sola inilip ilk ziyaret edilen düğüm BST'deki minimumdur."
+          },
+          {
+            topic: "Son Eleman",
+            q: "Boş olmayan bir BST'de Inorder çıktısının son elemanı hangi değeri temsil eder?",
+            options: ["Ağaçtaki en büyük değer", "Ağaçtaki en küçük değer", "Kök değeri", "0"],
+            answer: 0,
+            explain: "En sağdaki düğüm en son ziyaret edilir ve maksimum değerdir."
+          },
+          {
+            topic: "Yardımcı Bellek",
+            q: "Yinelemeli (iterative) Inorder geçişinde hangi veri yapısı kullanılır?",
+            options: ["Kuyruk (Queue)", "Yığın (Stack)", "Öncelik Kuyruğu", "HashMap"],
+            answer: 1,
+            explain: "Sol dal boyunca inerken düğümleri geri dönmek için Stack'te tutarız."
+          },
+          {
+            topic: "Java Kodu",
+            q: "Inorder metodunda yazdırma işlemi hangi iki çağrı arasındadır?",
+            options: [
+              "inorder(d.sol) ve inorder(d.sag) arasında",
+              "İkisinden önce",
+              "İkisinden sonra",
+              "Hiçbiri"
+            ],
+            answer: 0,
+            explain: "Sol alt ağaç biter, düğüm yazdırılır, sonra sağ alt ağaç gezilir."
+          },
+          {
+            topic: "K-inci En Küçük",
+            q: "Bir BST'de k. en küçük elemanı bulmak için hangi geçiş doğrudan iş görür?",
+            options: ["Postorder", "Inorder", "Preorder", "Hiçbiri"],
+            answer: 1,
+            explain: "Inorder elemanları sırayla saydığı için k. adımda aranan değer bulunur."
+          }
+        ]
+      },
+      {
+        id: 2,
+        shortTitle: "Test-3",
+        title: "Postorder (Sol → Sağ → Kök) & Silme/İfade Ağaçları",
+        desc: "Çocuklar önce işlenme kuralı, ağacı silme/bellek boşaltma ve postfix gösterim.",
+        questions: [
+          {
+            topic: "Postorder Sırası",
+            q: "Postorder ağaç geçişinin doğru ziyaret sırası hangisidir?",
+            options: ["Kök → Sol → Sağ", "Sol → Kök → Sağ", "Sol → Sağ → Kök", "Sağ → Kök → Sol"],
+            answer: 2,
+            explain: "Postorder'da sol ve sağ alt ağaçlar bittikten sonra kök ziyaret edilir."
+          },
+          {
+            topic: "Ağaç Silme",
+            q: "Bir ağacı bellekten güvenli şekilde silmek/serbest bırakmak için en uygun geçiş hangisidir?",
+            options: ["Preorder", "Inorder", "Postorder", "Hiçbiri"],
+            answer: 2,
+            explain: "Önce çocuklar silinmeli ki ebeveyn silindiğinde asılı (dangling) çocuk kalmasın."
+          },
+          {
+            topic: "Son Eleman",
+            q: "Boş olmayan bir ikili ağacın Postorder çıktısında son eleman her zaman kimdir?",
+            options: ["En küçük yaprak", "Kök düğüm", "En soldaki düğüm", "En büyük değer"],
+            answer: 1,
+            explain: "Postorder'da kök en son işlenir."
+          },
+          {
+            topic: "İfade Ağacı",
+            q: "İfade ağaçlarında Postorder hangi gösterimi verir?",
+            options: ["Prefix", "Infix", "Postfix (Reverse Polish)", "Decimal"],
+            answer: 2,
+            explain: "Operandlar işlendikten sonra operatör (kök) yazıldığı için postfix oluşur."
+          },
+          {
+            topic: "Örnek BST",
+            q: "[50, 30, 70, 20, 40, 60, 80] BST'sinin Postorder çıktısı nedir?",
+            options: [
+              "50, 30, 70, 20, 40, 60, 80",
+              "20, 40, 30, 60, 80, 70, 50",
+              "20, 30, 40, 50, 60, 70, 80",
+              "80, 60, 70, 40, 20, 30, 50"
+            ],
+            answer: 1,
+            explain: "Sol alt ağaç (20, 40, 30), sağ alt ağaç (60, 80, 70) ve en son kök (50)."
+          },
+          {
+            topic: "Alt Ağaç Boyutu",
+            q: "Her düğümün alt ağaç düğüm sayısını hesaplamak için hangi geçiş uygundur?",
+            options: ["Postorder", "Preorder", "Rastgele", "Hiçbiri"],
+            answer: 0,
+            explain: "Çocukların boyutları toplandıktan sonra ebeveynin boyutu (1 + sol + sağ) bulunur."
+          },
+          {
+            topic: "Java Kodu",
+            q: "Postorder metodunda yazdırma satırı nerededir?",
+            options: [
+              "postorder(d.sol) ve postorder(d.sag) çağrılarından sonra",
+              "En başta",
+              "İkisinin arasında",
+              "null kontrolünden önce"
+            ],
+            answer: 0,
+            explain: "Çocuklar gezildikten sonra kök düğüm yazdırılır."
+          },
+          {
+            topic: "Yaprak Düğüm",
+            q: "Tek başına bir yaprak düğüm için Postorder ne yapar?",
+            options: ["Hata verir", "Kendisini ziyaret eder (sol ve sağ null'dır)", "Kökü siler", "Ağacı ters çevirir"],
+            answer: 1,
+            explain: "Boş çocuk çağrıları hemen döner ve yaprak kendi değerini üretir."
+          },
+          {
+            topic: "Yükseklik Hesabı",
+            q: "Ağaç yüksekliğini alttan yukarı hesaplamak hangi geçiş mantığına uyar?",
+            options: ["Postorder", "Preorder", "Inorder", "Seçmeli"],
+            answer: 0,
+            explain: "Sol ve sağ yüksekliği alınıp max(sol, sağ) + 1 hesaplanır."
+          },
+          {
+            topic: "Zaman Karmaşıklığı",
+            q: "n düğümlü bir ağaçta Postorder zaman karmaşıklığı nedir?",
+            options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+            answer: 2,
+            explain: "Her düğüm sabit zamanda bir kez ziyaret edilir."
+          }
+        ]
+      },
+      {
+        id: 3,
+        shortTitle: "Test-4",
+        title: "Level-Order (BFS), Kuyruk/Yığın & Geçiş Karşılaştırma",
+        desc: "Katman katman gezinti, Queue vs Stack kullanımı ve DFS/BFS farkları.",
+        questions: [
+          {
+            topic: "Level-Order",
+            q: "Level-Order (BFS) geçişi düğümleri nasıl ziyaret eder?",
+            options: [
+              "Derinliğe inerek",
+              "Seviye seviye (yukarıdan aşağı, soldan sağa)",
+              "Sadece yapraklardan köke",
+              "Alfabetik"
+            ],
+            answer: 1,
+            explain: "Katman 0 (kök), sonra katman 1, sonra katman 2 şeklinde ilerler."
+          },
+          {
+            topic: "Veri Yapısı",
+            q: "Level-Order (BFS) uygulamasında hangi veri yapısı kullanılır?",
+            options: ["Stack (LIFO)", "Queue (FIFO)", "Set", "Trie"],
+            answer: 1,
+            explain: "Kuyruk (FIFO) sayesinde aynı seviyedeki düğümler sırayla işlenir."
+          },
+          {
+            topic: "Örnek BFS",
+            q: "[50, 30, 70, 20, 40, 60, 80] BST'sinin Level-Order çıktısı nedir?",
+            options: [
+              "50, 30, 70, 20, 40, 60, 80",
+              "20, 30, 40, 50, 60, 70, 80",
+              "20, 40, 30, 60, 80, 70, 50",
+              "50, 20, 40, 60, 80, 30, 70"
+            ],
+            answer: 0,
+            explain: "Seviyeler sırasıyla 50 | 30, 70 | 20, 40, 60, 80 şeklindedir."
+          },
+          {
+            topic: "Bellek Farkı",
+            q: "Çok geniş ama sığ bir ağaçta hangisi daha fazla bellek tüketebilir?",
+            options: ["Level-Order (BFS kuyruğu)", "Sabit değişken", "Hiçbiri", "Sadece diziler"],
+            answer: 0,
+            explain: "Geniş katmanlarda kuyrukta aynı anda çok sayıda düğüm birikebilir."
+          },
+          {
+            topic: "Call Stack",
+            q: "Tamamen dengesiz (çizgi gibi uzamış) bir ağaçta özyinelemeli DFS yığın derinliği nedir?",
+            options: ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+            answer: 2,
+            explain: "Yükseklik h ≈ n olduğu için çağrı yığını O(n) derinliğe ulaşır."
+          },
+          {
+            topic: "Dengeli Ağaç",
+            q: "Dengeli bir ikili ağaçta özyinelemeli DFS çağrı yığını derinliği nedir?",
+            options: ["O(log n)", "O(n)", "O(1)", "O(n log n)"],
+            answer: 0,
+            explain: "Dengeli ağaçta yükseklik O(log n) mertebesindedir."
+          },
+          {
+            topic: "Eşleşme",
+            q: "Preorder, Inorder ve Postorder hangi ortak kategoriye girer?",
+            options: ["DFS", "BFS", "Hashing", "Sorting"],
+            answer: 0,
+            explain: "Üçü de derinlik öncelikli (DFS) dolaşma stratejileridir."
+          },
+          {
+            topic: "Kök Konumu",
+            q: "Hangi geçişte kök düğüm çıktının tam ortasında yer alabilir (tam dengeli ağaçta)?",
+            options: ["Inorder", "Preorder", "Postorder", "Hiçbiri"],
+            answer: 0,
+            explain: "Sol ve sağ alt ağaç eşit sayıda düğüm içerdiğinde kök ortada görünür."
+          },
+          {
+            topic: "Tek Düğüm",
+            q: "Yalnızca tek düğümden oluşan bir ağaçta tüm geçişlerin çıktısı nasıldır?",
+            options: ["Hepsi farklıdır", "Hepsi aynıdır (o tek düğüm)", "Boştur", "Hata verir"],
+            answer: 1,
+            explain: "Tek düğümde sol/sağ boş olduğundan tüm geçişler aynı sonucu verir."
+          },
+          {
+            topic: "Seçim Kriteri",
+            q: "En yakın seviyedeki düğüme ulaşmak için hangi geçiş daha uygundur?",
+            options: ["Level-Order (BFS)", "Postorder", "Inorder", "Hiçbiri"],
+            answer: 0,
+            explain: "BFS seviyeleri sırayla taradığı için mesafe/seviye aramalarında uygundur."
+          }
+        ]
+      },
+      {
+        id: 4,
+        shortTitle: "Test-5",
+        title: "Karmaşık Ağaç Geçişleri, Karmaşıklık & Çıktı Analizi",
+        desc: "Geçişlerden ağaç kurma, kopya/eşitlik kontrolü ve sınav tarzı analiz soruları.",
+        questions: [
+          {
+            topic: "Ağaç Kurma",
+            q: "Genel bir ikili ağacı benzersiz şekilde yeniden kurmak için hangi ikili geçiş çifti yeterlidir?",
+            options: [
+              "Inorder + Preorder (veya Inorder + Postorder)",
+              "Sadece Preorder + Postorder",
+              "Sadece Inorder",
+              "Sadece Level-Order"
+            ],
+            answer: 0,
+            explain: "Inorder sol/sağ ayrımını verirken Preorder veya Postorder kökü belirler."
+          },
+          {
+            topic: "Neden Pre+Post Yetmez?",
+            q: "Genel bir ikili ağaçta yalnızca Preorder ve Postorder verilmesi neden tek başına yeterli olmayabilir?",
+            options: [
+              "Tek çocuklu dallarda sol mu sağ mı olduğu belirsiz kalabilir",
+              "Hiç kök bulunamaz",
+              "Bellek taşar",
+              "Sadece BST'de çalışır"
+            ],
+            answer: 0,
+            explain: "Tek çocuklu düğümlerde sol/sağ ayrımı netleşmeyebilir."
+          },
+          {
+            topic: "BST Yeniden Kurma",
+            q: "Bir BST'nin yalnızca Preorder çıktısı biliniyorsa ağaç benzersiz kurulabilir mi?",
+            options: [
+              "Evet, arama ağacı kuralı (alt/üst sınırlar) ile kurulabilir",
+              "Hayır, asla kurulamaz",
+              "Sadece 1 düğüm varsa",
+              "Yalnızca yapraklar silinirse"
+            ],
+            answer: 0,
+            explain: "BST'de değer aralıkları sol ve sağ alt ağaçları kesin olarak ayırır."
+          },
+          {
+            topic: "Ağaç Eşitliği",
+            q: "İki ağacın hem değer hem yapı olarak aynı olduğunu kontrol etmek için hangi yaklaşım uygundur?",
+            options: [
+              "Eşzamanlı Preorder karşılaştırması",
+              "Yalnızca düğüm sayılarını toplamak",
+              "Sadece yaprakları saymak",
+              "Rastgele düğüm seçmek"
+            ],
+            answer: 0,
+            explain: "Kök ve çocuk bağlantıları aynı anda kontrol edilerek yapısal eşitlik doğrulanır."
+          },
+          {
+            topic: "Zaman Sınırı",
+            q: "Geçiş algoritmalarının zaman karmaşıklığı düğüm sayısına (n) göre nedir?",
+            options: ["O(n)", "O(n log n)", "O(n²)", "O(log n)"],
+            answer: 0,
+            explain: "Her düğüm bir kez ziyaret edildiği için doğrusal zamandır."
+          },
+          {
+            topic: "BST Geçerliliği",
+            q: "Bir ikili ağacın Inorder çıktısı [10, 25, 25, 40] ise bu çıktı kesin artan (strictly increasing) mıdır?",
+            options: [
+              "Hayır, 25 değeri tekrar ettiği için kesin artan değildir",
+              "Evet, her zaman kesin artandır",
+              "Yalnızca yapraklar silinirse artan olur",
+              "Kök 10 olduğu için artandır"
+            ],
+            answer: 0,
+            explain: "Kesin artan sırada aynı değerin tekrarlanmaması gerekir."
+          },
+          {
+            topic: "Boş Ağaç",
+            q: "Boş (null) bir ağaçta Preorder, Inorder ve Postorder çıktısı nedir?",
+            options: ["Boş dizi / çıktı yok", "0", "-1", "Hata"],
+            answer: 0,
+            explain: "Ziyaret edilecek düğüm olmadığı için çıktı boş olur."
+          },
+          {
+            topic: "Negatif Değerler",
+            q: "BST'de negatif sayılar varsa Inorder sıralama kuralı değişir mi?",
+            options: [
+              "Hayır, yine küçükten büyüğe sıralı gelir",
+              "Evet, tersine döner",
+              "Negatifler atlanır",
+              "Sadece kök yazılır"
+            ],
+            answer: 0,
+            explain: "Karşılaştırma operatörü (<, >) negatif değerlerde de aynı şekilde çalışır."
+          },
+          {
+            topic: "Tekrarlı Değer",
+            q: "İkili ağaçta tekrarlı değerler varsa hangi geçiş hiçbir düğümü atlamaz?",
+            options: ["Tüm geçişler (Pre/In/Post/Level)", "Yalnızca Inorder", "Yalnızca BFS", "Hiçbiri"],
+            answer: 0,
+            explain: "Geçişler düğüm referansı üzerinden ilerlediği için değer tekrarı düğüm atlatmaz."
+          },
+          {
+            topic: "Sınav İpucu",
+            q: "Bir düğümün sol ve sağ alt ağaçları yer değiştirirse (mirror) Inorder çıktısı nasıl değişir?",
+            options: [
+              "Tam tersine döner",
+              "Hiç değişmez",
+              "Sıfırlanır",
+              "İkiye katlanır"
+            ],
+            answer: 0,
+            explain: "Ayna görüntüde sol ve sağ yer değiştirdiği için inorder dizisi ters çevrilir."
+          }
+        ]
+      }
+    ];
+
+    const LETTERS = ["A", "B", "C", "D"];
+    let currentTestIdx = 0;
+    let currentQIdx = 0;
+    const answers = TESTS.map(t => new Array(t.questions.length).fill(undefined));
+
+    function getTestCorrectCount(tIdx) {
+      return answers[tIdx].filter(a => a && a.isCorrect).length;
+    }
+
+    function getTestAnsweredCount(tIdx) {
+      return answers[tIdx].filter(a => a !== undefined).length;
+    }
+
+    function renderTestList() {
+      const container = document.getElementById("testRows");
+      container.innerHTML = TESTS.map((t, idx) => {
+        const total = t.questions.length;
+        const answered = getTestAnsweredCount(idx);
+        const correct = getTestCorrectCount(idx);
+        const isDone = answered === total;
+        return `
+          <div class="test-row-card" onclick="openTest(${idx})">
+            <div class="test-row-left">
+              <span class="test-row-tag">${t.shortTitle} • ${total} Soru</span>
+              <div class="test-row-title">${t.title}</div>
+              <div class="test-row-desc">${t.desc}</div>
+            </div>
+            <div class="test-row-right">
+              <span class="test-status-pill ${isDone ? "done" : ""}">
+                ${answered === 0 ? "Başlanmadı" : `Doğru: ${correct} / ${total} (${answered}/${total})`}
+              </span>
+              <button class="btn-enter" type="button" onclick="event.stopPropagation(); openTest(${idx});">
+                Teste Gir →
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function showTestList() {
+      document.getElementById("pageTitle").textContent = "Ağaç Geçişleri Testleri";
+      document.getElementById("scoreBadge").style.display = "none";
+      document.getElementById("btnBackList").style.display = "none";
+      document.getElementById("testListView").style.display = "flex";
+      document.getElementById("quizScreen").classList.remove("active");
+      renderTestList();
+    }
+
+    function openTest(idx) {
+      currentTestIdx = idx;
+      currentQIdx = 0;
+      document.getElementById("pageTitle").textContent = `${TESTS[idx].shortTitle} — ${TESTS[idx].title}`;
+      document.getElementById("scoreBadge").style.display = "inline-flex";
+      document.getElementById("btnBackList").style.display = "inline-flex";
+      document.getElementById("testListView").style.display = "none";
+      document.getElementById("quizScreen").classList.add("active");
+      renderQuestion();
+    }
+
+    function updateScoreAndBanner() {
+      const test = TESTS[currentTestIdx];
+      const correct = getTestCorrectCount(currentTestIdx);
+      const answered = getTestAnsweredCount(currentTestIdx);
+      const total = test.questions.length;
+
+      document.getElementById("scoreBadge").textContent = `Doğru: ${correct} / ${total}`;
+      document.getElementById("testDesc").innerHTML = `<strong>${test.shortTitle}:</strong> ${test.desc}`;
+      document.getElementById("testProgressText").textContent = `Yanıtlanan: ${answered} / ${total}`;
+    }
+
+    function renderQuestion() {
+      const test = TESTS[currentTestIdx];
+      const q = test.questions[currentQIdx];
+      const saved = answers[currentTestIdx][currentQIdx];
+
+      updateScoreAndBanner();
+
+      document.getElementById("qCounter").textContent = `Soru ${currentQIdx + 1} / ${test.questions.length}`;
+      document.getElementById("qTopic").textContent = q.topic;
+      document.getElementById("qText").textContent = q.q;
+
+      const list = document.getElementById("optionsList");
+      list.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt-btn";
+        if (saved !== undefined) {
+          if (idx === q.answer) btn.classList.add("correct");
+          else if (idx === saved.selected && !saved.isCorrect) btn.classList.add("wrong");
+        }
+        btn.innerHTML = `<span class="opt-letter">${LETTERS[idx]}</span><span>${opt}</span>`;
+        btn.onclick = () => chooseOption(idx);
+        list.appendChild(btn);
+      });
+
+      const fb = document.getElementById("feedbackBox");
+      fb.className = "feedback-box";
+      if (saved !== undefined) {
+        if (saved.isCorrect) {
+          fb.classList.add("ok");
+          fb.textContent = `Doğru! ${q.explain}`;
+        } else {
+          fb.classList.add("err");
+          fb.textContent = `Yanlış. Doğru şık ${LETTERS[q.answer]}: ${q.options[q.answer]} — ${q.explain}`;
+        }
+      } else {
+        fb.textContent = "";
+      }
+
+      document.getElementById("btnPrev").disabled = currentQIdx === 0;
+      document.getElementById("btnNext").disabled = currentQIdx === test.questions.length - 1;
+
+      renderQuestionStrip();
+      renderSummary();
+    }
+
+    function chooseOption(idx) {
+      const test = TESTS[currentTestIdx];
+      const q = test.questions[currentQIdx];
+      const isCorrect = idx === q.answer;
+      answers[currentTestIdx][currentQIdx] = { selected: idx, isCorrect };
+      renderQuestion();
+    }
+
+    function renderQuestionStrip() {
+      const test = TESTS[currentTestIdx];
+      const strip = document.getElementById("qStrip");
+      strip.innerHTML = test.questions.map((_, idx) => {
+        const saved = answers[currentTestIdx][idx];
+        const cls = [
+          "q-chip",
+          idx === currentQIdx ? "current" : "",
+          saved ? (saved.isCorrect ? "done-ok" : "done-err") : ""
+        ].filter(Boolean).join(" ");
+        return `<button type="button" class="${cls}" onclick="goToQuestion(${idx})">${idx + 1}</button>`;
+      }).join("");
+    }
+
+    function renderSummary() {
+      const test = TESTS[currentTestIdx];
+      const answered = getTestAnsweredCount(currentTestIdx);
+      const total = test.questions.length;
+      const box = document.getElementById("summaryBox");
+
+      if (answered < total) {
+        box.classList.remove("show");
+        return;
+      }
+
+      const correct = getTestCorrectCount(currentTestIdx);
+      box.classList.add("show");
+      document.getElementById("summaryTitle").textContent = `${test.shortTitle} Tamamlandı!`;
+      document.getElementById("summaryText").textContent =
+        `Toplam ${total} soruda ${correct} doğru yaptın. İstersen testi sıfırlayıp tekrar çözebilir, sonraki teste geçebilir veya test listesine dönebilirsin.`;
+      document.getElementById("btnNextTest").style.display =
+        currentTestIdx < TESTS.length - 1 ? "inline-block" : "none";
+    }
+
+    function goToQuestion(idx) {
+      currentQIdx = idx;
+      renderQuestion();
+    }
+
+    function prevQuestion() {
+      if (currentQIdx > 0) {
+        currentQIdx--;
+        renderQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      const total = TESTS[currentTestIdx].questions.length;
+      if (currentQIdx < total - 1) {
+        currentQIdx++;
+        renderQuestion();
+      }
+    }
+
+    function goToStart() {
+      currentQIdx = 0;
+      renderQuestion();
+    }
+
+    function resetCurrentTest() {
+      answers[currentTestIdx] = new Array(TESTS[currentTestIdx].questions.length).fill(undefined);
+      currentQIdx = 0;
+      renderQuestion();
+    }
+
+    function goNextTest() {
+      if (currentTestIdx < TESTS.length - 1) {
+        openTest(currentTestIdx + 1);
+      }
+    }
+
+    showTestList();
+  </script>
+</body>
+</html>
